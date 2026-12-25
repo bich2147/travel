@@ -3,345 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lịch Trình & Bản Đồ Đà Nẵng 4N3Đ</title>
+  <title>Lịch Trình & Bản Đồ Du Lịch Đà Nẵng 4N3Đ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Leaflet CSS & JS (Interactive Map) -->
+  <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', sans-serif;
     }
-    /* Custom scrollbar cho danh sách lịch trình */
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      z-index: 1;
     }
-    .custom-scroll::-webkit-scrollbar-track {
+    /* Custom scrollbar gọn nhẹ */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
       background: transparent;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background-color: rgba(148, 163, 184, 0.5);
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
       border-radius: 9999px;
     }
-    /* Custom Leaflet Marker Badge */
-    .custom-marker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 9999px;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 13px;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
-      transition: transform 0.15s ease;
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
-    .custom-marker:hover {
-      transform: scale(1.15);
-    }
-    .leaflet-popup-content-wrapper {
-      border-radius: 14px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
-      padding: 2px;
-    }
-    .leaflet-popup-content {
-      margin: 12px 14px;
-      font-family: 'Inter', sans-serif;
-    }
-    /* Smooth subtle glass effect & card transitions */
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    .stop-card {
-      position: relative;
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .stop-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.14);
-    }
-  </style>
+  
+:root{--ink:#173b37;--muted:#607773;--paper:#f7f8f4;--line:#e1e8e1;--accent:#176d60} body{background:var(--paper)!important;color:var(--ink)!important;height:100dvh!important}button,a,input,select,textarea{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #e8ae66;outline-offset:2px}button{min-height:36px}body>header{padding:14px 24px!important;background:#fff!important;border-color:var(--line)!important}header h1{font-size:19px!important;letter-spacing:-.7px}header p{font-size:12px!important}header .brand-mark{background:#176d60!important;width:44px;height:44px;border-radius:15px;font-size:22px}#sidebarPanel{background:var(--paper)!important;border:0!important}#sidebarPanel>div,#itinerarySection>div:first-child,#expenseSection>div:first-child{background:transparent!important;border-color:var(--line)!important}#sidebarPanel>div:first-of-type{padding:16px 20px!important}#modeItineraryBtn,#modeExpenseBtn{font-size:14px!important;min-height:42px}#dayTabs{gap:5px;flex:1;scrollbar-width:none}#dayTabs button{font-size:12px!important;padding:8px 12px!important}#addStopBtn,#stopForm button[type=submit],#expenseForm button[type=submit]{background:var(--accent)!important;border-radius:10px!important;font-size:13px!important}#itinerarySection>div:first-child{padding:12px 20px!important;flex-wrap:wrap}#stopList,#expenseList{padding:16px 20px!important} .trip-intro{background:#173f38!important;color:white;padding:22px 24px!important;position:relative;overflow:hidden;flex-shrink:0}.trip-intro:after{content:'';position:absolute;width:190px;height:190px;border:1px solid #ffffff30;border-radius:50%;right:-55px;top:-65px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 48px #ffffff0b;pointer-events:none}.trip-kicker{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#b7d8c6;font-weight:700}.trip-intro h2{font-size:30px;line-height:1.15;letter-spacing:-1.4px;font-weight:800;margin:6px 0}.trip-intro p{font-size:12px;color:#d4e5dc}.trip-stats{display:flex;gap:24px;margin-top:16px}.trip-stats b{display:block;font-size:18px}.trip-stats span{font-size:10px;color:#b7d8c6}.day-heading{display:flex;align-items:center;gap:9px;margin:18px 0 10px;font-size:13px;font-weight:750;color:var(--ink)}.day-heading:first-child{margin-top:0}.day-heading:after{content:'';height:1px;flex:1;background:var(--line)}.stop-card{background:white;border:1px solid var(--line)!important;border-radius:16px;padding:15px!important;box-shadow:0 3px 12px #173b3707;position:relative;cursor:pointer}.stop-card:hover,.stop-card:focus-within{border-color:#81b6a6!important;box-shadow:0 5px 18px #173b3712}.stop-card h3{font-size:16px!important;line-height:1.4;letter-spacing:-.35px}.stop-card p{font-size:13px!important;line-height:1.6}.stop-card button,.stop-card a{font-size:12px!important;min-height:34px;display:inline-flex;align-items:center}.stop-card .maps-link-btn{background:#e8f4ed!important;color:#176d60!important}.stop-card .edit-stop-btn{background:#f3f5f1!important}.stop-card .stop-time{font-size:12px!important}.map-caption{position:absolute;z-index:500;left:16px;bottom:24px;background:#fffef9ed;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:0 4px 20px #173b3715;font-size:11px;max-width:calc(100% - 32px)}.map-caption strong{display:block;font-size:13px;margin-bottom:4px}.map-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px}.map-legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}.leaflet-container{font-family:Inter,sans-serif!important}.leaflet-popup-content-wrapper{border-radius:15px!important}#expenseSection input,#expenseSection select,#stopForm input,#stopForm select,#stopForm textarea{font-size:14px!important;min-height:42px;border-color:var(--line)!important}#expenseSection .bg-gradient-to-br{background:#173f38!important}#expenseList>div{padding:14px!important}#expenseList p,#expenseList span{font-size:13px!important}.expense-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}.expense-summary>div{background:white;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px}.expense-summary strong{display:block;font-size:14px;margin-top:4px}.list-empty{padding:35px 12px;text-align:center;color:var(--muted);font-size:13px}#map{min-height:0!important}#mapPanel{min-height:0}#stopModal>div,#photoModal>div{border-radius:22px!important}#stopModalTitle{font-size:20px!important}#mobileTabList,#mobileTabMap{font-size:13px!important} @media(min-width:1024px){#sidebarPanel{width:440px!important}main{gap:12px;padding:12px 12px 12px 0}#mapPanel{border-radius:20px;overflow:hidden;border:1px solid var(--line)}body>header{padding-left:24px!important}}@media(min-width:1440px){#sidebarPanel{width:490px!important}}@media(max-width:1023px){body>header{padding:10px 14px!important} .trip-intro{padding:15px 20px!important}.trip-intro h2{font-size:24px}.trip-stats{margin-top:10px}.trip-stats b{font-size:16px}#sidebarPanel>div:first-of-type{padding:10px 14px!important}#itinerarySection>div:first-child{padding:8px 14px!important}#stopList,#expenseList{padding:12px 14px!important}#dayTabs button{padding:6px 9px!important}.map-caption{bottom:28px}.trip-intro p{display:none}}@media(max-height:670px){.trip-intro{padding:12px 20px!important}.trip-stats{display:none}}
+
+
+.day-visibility{padding:8px 20px;border-bottom:1px solid var(--line);flex-shrink:0;font-size:12px}.day-visibility summary{cursor:pointer;color:var(--muted);font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}.day-visibility summary::-webkit-details-marker{display:none}.day-visibility summary:after{content:'⌄';font-size:16px}.day-visibility[open] summary:after{content:'⌃'}.hidden-day-controls{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}.hidden-day-controls button,.day-heading button{border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:white;color:var(--muted);font-size:11px;min-height:32px}.hidden-day-controls button:hover,.day-heading button:hover{background:#e8f4ed;color:var(--accent)}.day-heading button{order:2;margin-left:auto;white-space:nowrap}.day-heading:after{order:1}.hidden-day-controls button[aria-pressed=true]{background:#e8f4ed;color:var(--accent)}
+</style>
 </head>
-<body class="bg-slate-100/80 text-slate-800 antialiased overflow-x-hidden">
-  <!-- Main App Shell -->
-  <div class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
-    <!-- Top Header -->
-    <header class="glass-panel border-b border-slate-200/80 px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0 shadow-sm">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-cyan-500 to-teal-500 text-white flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
-          <!-- Map Pin SVG Icon -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
-            <circle cx="12" cy="11" r="2.2" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight tracking-tight">
-            Đà Nẵng 4N3Đ <span class="bg-gradient-to-r from-sky-600 to-teal-600 bg-clip-text text-transparent">Trip Planner</span>
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
-            Mỹ Khê • Chùa Linh Ứng • Ngũ Hành Sơn • Rừng Dừa • Hội An • Bà Nà
-          </p>
+<body class="bg-slate-100 text-slate-800 h-screen overflow-hidden flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="brand-mark w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+        ✳
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Đi đâu đó <span style="color:#8ca49b;font-weight:500">/ Đà Nẵng</span></h1>
+        <p class="text-[11px] text-slate-500 truncate hidden sm:block">Travel journal · Lịch trình cá nhân</p>
+      </div>
+    </div>
+
+    <!-- Trạng thái đồng bộ Firebase -->
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="syncStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+        <span>Đang kết nối...</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- Thanh chuyển nhanh trên điện thoại -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex gap-2 shrink-0 z-20">
+    <button id="mobileTabList" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all">
+      📋 Lịch trình & Chi tiêu
+    </button>
+    <button id="mobileTabMap" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition-all">
+      🗺️ Xem bản đồ
+    </button>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- Cột trái: Danh sách lịch trình / Chi tiêu -->
+    <aside id="sidebarPanel" class="w-full lg:w-[430px] xl:w-[460px] h-full bg-slate-50 border-r border-slate-200 flex flex-col shrink-0 overflow-hidden">
+
+      <section class="trip-intro"><div class="trip-kicker">Vietnam / Central coast</div><h2>Đà Nẵng, mình đi nhé!</h2><p>Một chuyến đi, thật nhiều kỷ niệm.</p><div class="trip-stats"><div><b>4N3Đ</b><span>Thời gian</span></div><div><b id="tripStopCount">10</b><span>Điểm đến</span></div><div><b id="tripPhotoCount">0</b><span>Ảnh kỷ niệm</span></div></div></section>
+      <!-- Chuyển đổi chế độ Lịch trình / Chi tiêu -->
+      <div class="p-3 bg-white border-b border-slate-200 shrink-0">
+        <div class="bg-slate-100 p-1 rounded-xl flex gap-1">
+          <button id="modeItineraryBtn" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+            Lịch trình
+          </button>
+          <button id="modeExpenseBtn" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+            <span>Chi tiêu</span>
+            <span id="expenseTotalBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">0 đ</span>
+          </button>
         </div>
       </div>
 
-      <!-- Day Filter Tabs -->
-      <nav id="dayTabs" class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70 overflow-x-auto max-w-full">
-        <!-- Buttons injected by JS -->
-      </nav>
-    </header>
-
-    <!-- Mobile View Switcher (Danh sách / Bản đồ) -->
-    <div id="mobileViewSwitcher" class="lg:hidden bg-white border-b border-slate-200/80 px-4 py-2 shrink-0 flex gap-2 z-20">
-      <button
-        id="mobileShowListBtn"
-        type="button"
-        class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition flex items-center justify-center gap-1.5"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
-        </svg>
-        Lịch trình / Chi tiêu
-      </button>
-      <button
-        id="mobileShowMapBtn"
-        type="button"
-        class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center justify-center gap-1.5"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-        </svg>
-        Xem bản đồ
-      </button>
-    </div>
-
-    <!-- Main Content: Sidebar + Map -->
-    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
-      <!-- Left Sidebar: Itinerary List -->
-      <aside id="sidebarPanel" class="w-full lg:w-[430px] xl:w-[470px] bg-white border-t lg:border-t-0 lg:border-r border-slate-200/80 flex flex-col flex-1 lg:flex-none lg:h-full shadow-lg shadow-slate-900/5 z-10 min-h-0">
-        <!-- Sidebar Mode Switcher: Lịch trình / Chi tiêu -->
-        <div class="p-2.5 border-b border-slate-100 bg-slate-50/80 shrink-0">
-          <div class="flex items-center gap-1 bg-slate-200/70 p-1 rounded-xl">
-            <button
-              id="modeItineraryBtn"
-              type="button"
-              class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5"
-            >
-              Lịch trình
-            </button>
-            <button
-              id="modeExpenseBtn"
-              type="button"
-              class="flex-1 py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 transition flex items-center justify-center gap-1.5"
-            >
-              <span>Chi tiêu</span>
-              <span id="expenseTotalBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0k</span>
-            </button>
-          </div>
+      <!-- KHU VỰC 1: LỊCH TRÌNH -->
+      <section id="itinerarySection" class="flex-1 flex flex-col overflow-hidden">
+        <!-- Bộ lọc ngày + Nút thêm điểm -->
+        <div class="px-3 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+          <div id="dayTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+          <button id="addStopBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition-all">
+            + Thêm
+          </button>
         </div>
 
-        <!-- Panel 1: Itinerary View -->
-        <div id="itineraryPanel" class="flex-1 flex flex-col min-h-0">
-          <!-- Summary Bar -->
-          <div class="px-4 py-3 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
-            <div>
-              <p id="activeDayTitle" class="text-sm font-extrabold text-slate-900">Tất cả 4 ngày</p>
-              <p id="activeDaySubtitle" class="text-xs text-slate-500">Hiển thị toàn bộ 11 điểm dừng chính</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button
-                id="addStopBtn"
-                class="px-3 py-1.5 text-xs font-bold rounded-xl bg-sky-600 text-white hover:bg-sky-700 transition shadow-sm"
-                type="button"
-              >
-                + Thêm điểm
-              </button>
-              <button
-                id="fitAllBtn"
-                class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 transition shadow-sm"
-                type="button"
-              >
-                Căn giữa
-              </button>
-            </div>
+        <details class="day-visibility" id="dayVisibility">
+          <summary id="hiddenDaySummary">Quản lý ngày đã qua</summary>
+          <div id="hiddenDayControls" class="hidden-day-controls"></div>
+        </details>
+        <!-- Danh sách điểm dừng -->
+        <div id="stopList" class="flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </section>
+
+      <!-- KHU VỰC 2: CHI TIÊU -->
+      <section id="expenseSection" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="p-3 bg-white border-b border-slate-200 shrink-0 space-y-3">
+          <!-- Thẻ tổng chi phí -->
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+            <p class="text-xs text-emerald-100 font-medium">Tổng chi tiêu chuyến đi</p>
+            <p id="expenseTotal" class="text-2xl font-extrabold mt-0.5">0 đ</p><div id="expenseBreakdown" class="mt-3 text-sm"></div>
           </div>
 
-          <!-- Scrollable Stops List -->
-          <div id="stopsList" class="p-3 sm:p-4 space-y-3 overflow-y-auto custom-scroll flex-1">
-            <!-- Stop cards injected by JS -->
-          </div>
-
-          <!-- Quick Tips Footer -->
-          <div class="px-4 py-2.5 bg-amber-50/90 border-t border-amber-100 text-[11px] text-amber-900 shrink-0 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-amber-200/70 text-amber-800 flex items-center justify-center font-bold shrink-0">i</span>
-            <span>Nhấn nút <strong>+ Ảnh</strong> trên từng điểm để lưu lại kỷ niệm chuyến đi.</span>
-          </div>
-        </div>
-
-        <!-- Panel 2: Expense Tracker View -->
-        <div id="expensePanel" class="hidden flex-1 flex flex-col min-h-0 bg-slate-50/50">
-          <!-- Total Summary Card -->
-          <div class="p-4 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white shrink-0 shadow-inner">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-emerald-100">Tổng chi tiêu chuyến đi</span>
-              <span id="expenseCountLabel" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">0 khoản</span>
-            </div>
-            <p id="expenseGrandTotal" class="text-3xl font-extrabold mt-1 tracking-tight">0 ₫</p>
-            <!-- Category Breakdown Pills -->
-            <div id="expenseBreakdown" class="mt-3 flex flex-wrap gap-1.5 text-[11px]"></div>
-          </div>
-
-          <!-- Add Expense Form -->
-          <form id="expenseForm" class="p-4 bg-white border-b border-slate-200/80 space-y-2.5 shrink-0">
-            <div class="grid grid-cols-2 gap-2.5">
-              <input
-                id="expTitle"
-                type="text"
-                required
-                placeholder="Tên khoản chi (vd: Ăn hải sản)"
-                class="col-span-2 w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition"
-              />
-              <input
-                id="expAmount"
-                type="number"
-                required
-                min="1000"
-                step="1000"
-                placeholder="Số tiền (VNĐ)"
-                class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition"
-              />
-              <select
-                id="expCategory"
-                class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition"
-              >
-                <option value="Ăn uống">Ăn uống</option>
-                <option value="Di chuyển">Di chuyển</option>
-                <option value="Vé tham quan">Vé tham quan</option>
-                <option value="Lưu trú">Lưu trú</option>
-                <option value="Mua sắm">Mua sắm</option>
-                <option value="Khác">Khác</option>
-              </select>
-              <select
-                id="expDay"
-                class="w-full px-3 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition"
-              >
+          <!-- Form thêm chi tiêu -->
+          <form id="expenseForm" class="space-y-2">
+            <input id="expTitle" type="text" required placeholder="Tên khoản chi (VD: Ăn tối hải sản)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="grid grid-cols-3 gap-2">
+              <input id="expAmount" type="number" min="0" required placeholder="Số tiền (đ)" class="col-span-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <select id="expDay" class="col-span-1 px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="1">Ngày 1</option>
                 <option value="2">Ngày 2</option>
                 <option value="3">Ngày 3</option>
                 <option value="4">Ngày 4</option>
               </select>
-              <button
-                type="submit"
-                class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20"
-              >
-                + Thêm khoản chi
-              </button>
+              <select id="expCategory" class="col-span-1 px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Ăn uống">Ăn uống</option>
+                <option value="Di chuyển">Di chuyển</option>
+                <option value="Vé tham quan">Vé tham quan</option>
+                <option value="Khách sạn">Khách sạn</option>
+                <option value="Mua sắm">Mua sắm</option>
+                <option value="Khác">Khác</option>
+              </select>
             </div>
+            <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
+              + Ghi khoản chi
+            </button>
           </form>
-
-          <!-- Expenses List -->
-          <div id="expenseList" class="p-3 sm:p-4 space-y-2.5 overflow-y-auto custom-scroll flex-1">
-            <!-- Expense items injected by JS -->
-          </div>
-        </div>
-      </aside>
-
-      <!-- Right Panel: Interactive Leaflet Map -->
-      <section id="mapPanel" class="hidden lg:block relative flex-1 min-h-[60vh] lg:min-h-0">
-        <div id="map" class="w-full h-full z-10 bg-slate-200"></div>
-        <!-- Banner hướng dẫn khi đang chọn vị trí trên bản đồ -->
-        <div id="pickLocationBanner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-[450] bg-slate-900/95 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
-          <span>Chạm lên bản đồ để ghim tọa độ điểm dừng</span>
-          <button id="cancelPickLocationBtn" type="button" class="ml-1 px-2 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-[11px]">Hủy</button>
         </div>
 
-        <!-- Basemap Switcher (Fallback if a tile server is blocked) -->
-        <div class="absolute top-3.5 right-3.5 z-[400] flex items-center gap-1 glass-panel border border-white/80 rounded-2xl p-1 shadow-lg shadow-slate-900/10 text-[11px] font-semibold">
-          <button type="button" data-basemap="osm" class="basemap-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white transition">Đường phố</button>
-          <button type="button" data-basemap="carto" class="basemap-btn px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">Tối giản</button>
-          <button type="button" data-basemap="satellite" class="basemap-btn px-3 py-1.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">Vệ tinh</button>
-        </div>
-
-        <!-- Floating Legend -->
-        <div class="hidden sm:flex flex-col gap-1.5 absolute bottom-5 right-4 z-[400] glass-panel border border-white/80 rounded-2xl p-3.5 shadow-xl shadow-slate-900/10 text-xs">
-          <p class="font-bold text-slate-800 mb-0.5">Chú thích theo ngày</p>
-          <div class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 ring-2 ring-sky-200"></span> Ngày 1: Mỹ Khê – Sơn Trà – Sông Hàn</div>
-          <div class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span> Ngày 2: Ngũ Hành Sơn – Rừng Dừa – Hội An</div>
-          <div class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-violet-500 ring-2 ring-violet-200"></span> Ngày 3: Bà Nà Hills – Chợ đêm</div>
-          <div class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200"></span> Ngày 4: Mua sắm – Sân bay</div>
-        </div>
+        <!-- Danh sách chi tiêu -->
+        <div id="expenseList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
       </section>
-    </main>
-  </div>
+    </aside>
 
-  <!-- Hidden File Input for Adding Photos -->
-  <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
+    <!-- Cột phải: Bản đồ -->
+    <section id="mapPanel" class="hidden lg:block flex-1 h-full relative bg-slate-200">
+      <div id="map"></div><div class="map-caption"><strong>Bản đồ hành trình <button id="fitTrip" type="button" style="margin-left:10px;color:#176d60;font-size:12px">Xem toàn tuyến</button></strong><span>Đường nét đứt nối các điểm, không phải tuyến đường thực tế.</span><div class="map-legend"><span style="--c:#0284c7">Ngày 1</span><span style="--c:#059669">Ngày 2</span><span style="--c:#7c3aed">Ngày 3</span><span style="--c:#ea580c">Ngày 4</span></div></div>
 
-  <!-- Photo Gallery Lightbox Modal -->
-  <div id="photoModal" class="hidden fixed inset-0 z-[1000] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <h3 id="photoModalTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">Album ảnh điểm dừng</h3>
-          <p id="photoModalSubtitle" class="text-xs text-slate-500">0 ảnh</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            id="modalAddPhotoBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition"
-          >
-            + Thêm ảnh
-          </button>
-          <button
-            id="closePhotoModalBtn"
-            type="button"
-            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
-            aria-label="Đóng"
-          >
-            &times;
-          </button>
-        </div>
+      <!-- Chế độ chọn tọa độ trực tiếp trên bản đồ -->
+      <div id="pickModeBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[1000] bg-slate-900/90 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
+        <span>Chạm vào bản đồ để ghim tọa độ</span>
+        <button id="cancelPickBtn" type="button" class="text-rose-300 hover:text-rose-200 underline">Hủy</button>
       </div>
-      <div id="photoModalGrid" class="p-4 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 flex-1">
-        <!-- Photos injected by JS -->
-      </div>
-    </div>
-  </div>
 
-  <!-- Add / Edit Stop Modal -->
-  <div id="stopModal" class="hidden fixed inset-0 z-[1000] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
-        <h3 id="stopModalTitle" class="text-sm sm:text-base font-bold text-slate-900">Thêm điểm dừng mới</h3>
-        <button
-          id="closeStopModalBtn"
-          type="button"
-          class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
-          aria-label="Đóng"
-        >
-          &times;
-        </button>
+      <!-- Nút chuyển nền bản đồ -->
+      <div class="absolute top-3 right-3 z-[1000] bg-white/95 backdrop-blur rounded-xl shadow-md border border-slate-200 p-1 flex gap-1">
+        <button type="button" data-layer="osm" class="map-layer-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white">Đường phố</button>
+        <button type="button" data-layer="carto" class="map-layer-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100">Tối giản</button>
+        <button type="button" data-layer="satellite" class="map-layer-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100">Vệ tinh</button>
       </div>
-      <form id="stopForm" class="p-5 space-y-3 overflow-y-auto custom-scroll">
-        <input id="stopEditId" type="hidden" />
+    </section>
+  </main>
+
+  <!-- Modal Thêm / Sửa điểm dừng -->
+  <div id="stopModal" class="hidden fixed inset-0 z-[2000] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="stopModalTitle" class="text-base font-bold text-slate-900">Thêm điểm dừng</h2>
+        <button id="closeStopModalBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">×</button>
+      </div>
+
+      <form id="stopForm" class="space-y-3">
+        <input id="stopIdInput" type="hidden" />
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên điểm dừng</label>
-          <input id="stopName" type="text" required placeholder="vd: Bảo tàng Chăm" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên địa điểm</label>
+          <input id="stopNameInput" type="text" required placeholder="VD: Chùa Linh Ứng Bãi Bụt" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Ngày</label>
-            <select id="stopDay" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500">
+            <select id="stopDayInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
               <option value="1">Ngày 1</option>
               <option value="2">Ngày 2</option>
               <option value="3">Ngày 3</option>
@@ -349,490 +199,558 @@
             </select>
           </div>
           <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Maps (tự động tách tọa độ hoặc lưu link rút gọn)</label>
-          <input
-            id="stopMapUrl"
-            type="url"
-            placeholder="Dán link dạng https://maps.app.goo.gl/... hoặc link đầy đủ"
-            class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500"
-          />
-          <div class="flex items-center justify-between gap-2 mt-1.5">
-            <p id="mapUrlStatus" class="text-[11px] text-slate-500 leading-snug">Hỗ trợ lưu link rút gọn <code>maps.app.goo.gl</code> & tự tách tọa độ link đầy đủ.</p>
-            <button
-              id="pickOnMapBtn"
-              type="button"
-              class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold transition border border-sky-200"
-            >
-              Chạm chọn bản đồ
-            </button>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Khung giờ</label>
+            <input id="stopTimeInput" type="text" placeholder="VD: 14:30 - 16:30" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Danh mục</label>
-            <input id="stopCategory" type="text" placeholder="vd: Check-in, Ăn uống" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Thứ tự trong ngày</label>
-            <input id="stopOrder" type="number" min="1" value="1" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
-          </div>
-        </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Maps (tự động tách tọa độ)</label>
-          <input
-            id="stopMapUrl"
-            type="text"
-            placeholder="Dán link Google Maps (vd: https://www.google.com/maps/@16.06,108.22,15z)"
-            class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500"
-          />
-          <p id="mapUrlStatus" class="text-[11px] text-slate-500 mt-1">Hỗ trợ link có dạng <code>@lat,lng</code>, <code>?q=lat,lng</code>, <code>?ll=lat,lng</code> hoặc <code>!3dlat!4dlng</code>.</p>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mô tả ngắn</label>
+          <textarea id="stopDescInput" rows="2" placeholder="Ghi chú hoạt động tại điểm này..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Maps (hỗ trợ cả maps.app.goo.gl)</label>
+          <input id="stopMapsUrlInput" type="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Nếu dán link rút gọn, nhấn nút bên dưới để chạm ghim vị trí trên bản đồ.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Vĩ độ (Lat)</label>
-            <input id="stopLat" type="number" step="0.0001" required placeholder="16.0600" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
+            <input id="stopLatInput" type="number" step="any" required placeholder="16.0544" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kinh độ (Lng)</label>
-            <input id="stopLng" type="number" step="0.0001" required placeholder="108.2200" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
+            <input id="stopLngInput" type="number" step="any" required placeholder="108.2022" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Mô tả hoạt động</label>
-          <textarea id="stopDesc" rows="2" placeholder="Ghi chú ngắn về địa điểm..." class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Lưu ý nhỏ</label>
-          <input id="stopTip" type="text" placeholder="vd: Nên đi sớm để tránh đông..." class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
-        </div>
-        <div class="pt-2 flex items-center justify-between gap-2">
-          <button
-            id="deleteStopBtn"
-            type="button"
-            class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
-          >
-            Xóa điểm này
+
+        <button id="pickOnMapBtn" type="button" class="w-full py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition-all">
+          📍 Chạm chọn tọa độ trực tiếp trên bản đồ
+        </button>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="deleteStopBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+            Xóa điểm
           </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button
-              id="cancelStopBtn"
-              type="button"
-              class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-sm"
-            >
-              Lưu lịch trình
-            </button>
+          <div class="flex gap-2 ml-auto">
+            <button id="cancelStopBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Hủy</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm">Lưu điểm dừng</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Application Script -->
-  <script>
-    // Cấu hình màu sắc và tiêu đề từng ngày
-    const DAY_CONFIG = {
-      all: {
-        label: 'Tất cả',
-        title: 'Toàn bộ lịch trình 4N3Đ',
-        subtitle: 'Lưu trú cố định 3 đêm khu vực Bãi biển Mỹ Khê',
-        color: '#0f172a'
-      },
-      1: {
-        label: 'Ngày 1',
-        title: 'Ngày 1: Sơn Trà – Chùa Linh Ứng – Sông Hàn',
-        subtitle: 'Check-in Mỹ Khê, viếng Phật Bà Quan Thế Âm & ngắm Cầu Rồng',
-        color: '#0ea5e9'
-      },
-      2: {
-        label: 'Ngày 2',
-        title: 'Ngày 2: Ngũ Hành Sơn – Rừng Dừa – Hội An',
-        subtitle: 'Đi tuyến Đông Nam: tâm linh, chèo thuyền thúng & phố đèn lồng',
-        color: '#10b981'
-      },
-      3: {
-        label: 'Ngày 3',
-        title: 'Ngày 3: Sun World Bà Nà Hills',
-        subtitle: 'Check-in Cầu Vàng, Chùa Linh Ứng Bà Nà & ăn tối đặc sản',
-        color: '#8b5cf6'
-      },
-      4: {
-        label: 'Ngày 4',
-        title: 'Ngày 4: Mua đặc sản – Ra sân bay',
-        subtitle: 'Nhẹ nhàng mua quà Đà Nẵng trước giờ bay về Hà Nội',
-        color: '#f59e0b'
-      }
+  <!-- Modal Album ảnh -->
+  <div id="photoModal" class="hidden fixed inset-0 z-[2000] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="photoModalTitle" class="text-sm font-bold text-slate-900">Ảnh kỷ niệm</h3>
+          <p class="text-[11px] text-slate-500">Ảnh được nén tự động trước khi lưu</p>
+        </div>
+        <button id="closePhotoModalBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">×</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <div id="photoGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input file ẩn để tải ảnh -->
+  <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
+
+  <!-- Firebase & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Cấu hình Firebase của bạn
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4d9yldVvgho1IIlrqdUkvozNCX1fwo14",
+      authDomain: "plan-fd836.firebaseapp.com",
+      projectId: "plan-fd836",
+      storageBucket: "plan-fd836.firebasestorage.app",
+      messagingSenderId: "166231402250",
+      appId: "1:166231402250:web:c6bf7877388618815e3cf3",
+      measurementId: "G-2YLBZVHLL4"
     };
 
-    // Dữ liệu tọa độ và chi tiết các điểm trong lịch trình
-    const STOPS = [
-      {
-        id: 'airport-arrive',
-        day: 1,
-        order: 1,
-        time: '07:00 – 09:30',
-        name: 'Sân bay Quốc tế Đà Nẵng (DAD)',
-        category: 'Di chuyển',
-        lat: 16.0539,
-        lng: 108.1994,
-        desc: 'Hạ cánh từ Hà Nội, bắt Grab/taxi về khách sạn khu vực Bãi biển Mỹ Khê (khoảng 10–15 phút).',
-        tip: 'Nên đặt xe đón trước hoặc ra đúng làn Grab/taxi phía ngoài ga đến.'
-      },
-      {
-        id: 'my-khe',
-        day: 1,
-        order: 2,
-        time: '10:30 – 13:30',
-        name: 'Bãi biển Mỹ Khê (Khu lưu trú)',
-        category: 'Lưu trú & Biển',
-        lat: 16.0601,
-        lng: 108.2465,
-        desc: 'Gửi hành lý/nhận phòng, ăn trưa mì Quảng hoặc bún chả cá. Tắm biển và nghỉ ngơi trước khi lên Sơn Trà.',
-        tip: 'Trục đường Võ Nguyên Giáp tiện di chuyển cả Sơn Trà lẫn Hội An.'
-      },
-      {
-        id: 'linh-ung-son-tra',
-        day: 1,
-        order: 3,
-        time: '14:30 – 16:30',
-        name: 'Chùa Linh Ứng Bãi Bụt (Bán đảo Sơn Trà)',
-        category: 'Tâm linh',
-        lat: 16.1003,
-        lng: 108.2776,
-        desc: 'Chiêm bái tượng Phật Bà Quan Thế Âm cao 67m, ngắm toàn cảnh vịnh Đà Nẵng từ trên cao.',
-        tip: 'Mặc trang phục kín đáo. Chú ý khỉ tự nhiên, không cầm túi nilon đồ ăn trên tay.'
-      },
-      {
-        id: 'dragon-bridge',
-        day: 1,
-        order: 4,
-        time: '18:30 – 21:30',
-        name: 'Cầu Rồng & Bờ Sông Hàn',
-        category: 'Ẩm thực & Check-in',
-        lat: 16.0611,
-        lng: 108.2275,
-        desc: 'Ăn tối hải sản gần biển rồi dạo bộ ngắm Cầu Rồng, Cầu Tình Yêu bên bờ sông Hàn.',
-        tip: 'Cuối tuần (Thứ 6 – CN) lúc 21:00 cầu có màn phun lửa và phun nước.'
-      },
-      {
-        id: 'ngu-hanh-son',
-        day: 2,
-        order: 1,
-        time: '08:00 – 10:30',
-        name: 'Ngũ Hành Sơn & Chùa Linh Ứng Non Nước',
-        category: 'Tâm linh & Danh thắng',
-        lat: 16.0046,
-        lng: 108.2636,
-        desc: 'Tham quan động Huyền Không, Vọng Giang Đài và ngôi Chùa Linh Ứng cổ kính trên ngọn Thủy Sơn.',
-        tip: 'Đi buổi sáng cho mát, chọn thang máy lên núi và mang giày đế bám tốt.'
-      },
-      {
-        id: 'rung-dua',
-        day: 2,
-        order: 2,
-        time: '14:15 – 16:30',
-        name: 'Rừng Dừa Bảy Mẫu (Cẩm Thanh)',
-        category: 'Trải nghiệm',
-        lat: 15.8768,
-        lng: 108.3746,
-        desc: 'Đi thuyền thúng xuyên rừng dừa nước, xem nghệ nhân múa thúng và chụp ảnh chiều dịu nắng.',
-        tip: 'Mang mũ rộng vành, kem chống nắng và túi chống nước cho điện thoại.'
-      },
-      {
-        id: 'hoi-an',
-        day: 2,
-        order: 3,
-        time: '17:00 – 21:00',
-        name: 'Phố Cổ Hội An',
-        category: 'Văn hóa & Ẩm thực',
-        lat: 15.8794,
-        lng: 108.3282,
-        desc: 'Ăn cao lầu, cơm gà, bánh mì, dạo phố đèn lồng và thả hoa đăng trên sông Hoài trước khi về Đà Nẵng.',
-        tip: 'Khoảng 20:30 bắt đầu gọi xe về lại khách sạn ở Mỹ Khê để không quá muộn.'
-      },
-      {
-        id: 'ba-na-hills',
-        day: 3,
-        order: 1,
-        time: '07:30 – 15:30',
-        name: 'Sun World Bà Nà Hills & Chùa Linh Ứng Bà Nà',
-        category: 'Vui chơi & Tâm linh',
-        lat: 15.9977,
-        lng: 107.9881,
-        desc: 'Đi cáp treo sớm lên đỉnh Bà Nà, check-in Cầu Vàng, Làng Pháp và viếng Chùa Linh Ứng Bà Nà.',
-        tip: 'Mang áo khoác mỏng vì trên cao se lạnh và có thể có sương mù.'
-      },
-      {
-        id: 'cho-dem',
-        day: 3,
-        order: 2,
-        time: '18:30 – 21:30',
-        name: 'Chợ đêm Helio / Ẩm thực trung tâm',
-        category: 'Ẩm thực tối',
-        lat: 16.0365,
-        lng: 108.2244,
-        desc: 'Thưởng thức bánh tráng cuốn thịt heo, nem lụi, hải sản nướng và không khí chợ đêm sôi động.',
-        tip: 'Thích hợp để thư giãn nhẹ nhàng sau 1 ngày đi bộ nhiều trên Bà Nà.'
-      },
-      {
-        id: 'cho-han',
-        day: 4,
-        order: 1,
-        time: '08:30 – 10:30',
-        name: 'Chợ Hàn (Mua quà đặc sản)',
-        category: 'Mua sắm',
-        lat: 16.0680,
-        lng: 108.2242,
-        desc: 'Mua chả bò, mực rim me, bánh khô mè, tré Đà Nẵng về làm quà trước khi trả phòng.',
-        tip: 'Nên hỏi giá trước và nhờ cửa hàng đóng thùng cẩn thận nếu gửi hành lý ký gửi.'
-      },
-      {
-        id: 'airport-depart',
-        day: 4,
-        order: 2,
-        time: '11:30 – 14:00',
-        name: 'Sân bay Quốc tế Đà Nẵng (Về Hà Nội)',
-        category: 'Di chuyển',
-        lat: 16.0539,
-        lng: 108.1994,
-        desc: 'Trả phòng khách sạn, di chuyển ra sân bay làm thủ tục bay về Hà Nội.',
-        tip: 'Có mặt trước giờ bay khoảng 90–120 phút để tránh đông đúc.'
-      }
-    ];
+    const APP_ID = 'danang-4n3d';
+    const DAY_COLORS = {
+      1: '#0284c7',
+      2: '#059669',
+      3: '#7c3aed',
+      4: '#ea580c'
+    };
 
-    let map;
-    let markersLayer;
-    let routeLayer;
-    let currentTileLayer;
-    let currentDay = 'all';
+    // Lịch trình chỉ lấy từ Firestore
+// Trạng thái ứng dụng
+    let stops = [];
+    let stopsLoaded = false;
+    let stopsLoadError = false;
+    let expenses = [];
+    let stopPhotos = {};
+    let selectedDay = 'all';
+    const visibilityKey = 'danang-4n3d:hidden-days:v1';
+    let hiddenDays = new Set();
+    try { const saved = JSON.parse(localStorage.getItem(visibilityKey) || '[]'); if(Array.isArray(saved)) hiddenDays = new Set(saved.map(Number).filter(d=>[1,2,3,4].includes(d))); } catch(e) { console.warn('Không đọc được ngày đã ẩn',e); }
+    function setDayHidden(day, hidden) {
+      day = Number(day);
+      if(hidden) hiddenDays.add(day); else hiddenDays.delete(day);
+      if(hiddenDays.has(Number(selectedDay))) selectedDay = 'all';
+      try { localStorage.setItem(visibilityKey, JSON.stringify([...hiddenDays])); } catch(e) { console.warn('Không lưu được thiết lập hiển thị',e); }
+      renderDayTabs(); updateView();
+    }
+    function renderHiddenDays() {
+      const controls = document.getElementById('hiddenDayControls');
+      document.getElementById('hiddenDaySummary').textContent = hiddenDays.size ? `Ngày đã ẩn (${hiddenDays.size}) · Bấm để quản lý` : 'Quản lý ngày đã qua';
+      controls.replaceChildren();
+      [1,2,3,4].forEach(day=>{
+        const btn=document.createElement('button'); btn.type='button';
+        const hidden=hiddenDays.has(day); btn.textContent=hidden?`Hiện ngày ${day}`:`Ẩn ngày ${day}`;
+        btn.setAttribute('aria-pressed',String(hidden)); btn.addEventListener('click',()=>setDayHidden(day,!hidden)); controls.appendChild(btn);
+      });
+      if(hiddenDays.size){ const reset=document.createElement('button'); reset.type='button'; reset.textContent='Hiện tất cả'; reset.addEventListener('click',()=>{hiddenDays.clear(); setDayHidden(1,false);}); controls.appendChild(reset); }
+    }
+    let currentPhotoStopId = null;
     let isPickingLocation = false;
-    let mobileActiveView = 'list';
-    const markerRefs = {};
+    let currentUser = null;
 
-    function setMobileView(view) {
-      mobileActiveView = view;
-      const sidebar = document.getElementById('sidebarPanel');
-      const mapPanel = document.getElementById('mapPanel');
-      const listBtn = document.getElementById('mobileShowListBtn');
-      const mapBtn = document.getElementById('mobileShowMapBtn');
-      if (!sidebar || !mapPanel || !listBtn || !mapBtn) return;
+    // Khởi tạo Firebase
+    let db = null;
+    let auth = null;
+    const syncStatusEl = document.getElementById('syncStatus');
 
-      if (window.innerWidth >= 1024) {
-        sidebar.classList.remove('hidden');
-        mapPanel.classList.remove('hidden');
-        setTimeout(() => map && map.invalidateSize(), 100);
-        return;
-      }
-
-      if (view === 'map') {
-        sidebar.classList.add('hidden');
-        mapPanel.classList.remove('hidden');
-        mapBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
-        listBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center justify-center gap-1.5';
-        setTimeout(() => map && map.invalidateSize(), 150);
-      } else {
-        sidebar.classList.remove('hidden');
-        mapPanel.classList.add('hidden');
-        listBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
-        mapBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center justify-center gap-1.5';
-      }
+    function setSyncBadge(text, type) {
+      if (!syncStatusEl) return;
+      const styles = {
+        ok: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        warn: 'bg-amber-50 text-amber-700 border-amber-200',
+        err: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      const dot = {
+        ok: 'bg-emerald-500',
+        warn: 'bg-amber-500',
+        err: 'bg-rose-500'
+      };
+      syncStatusEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${styles[type] || styles.warn}`;
+      syncStatusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot[type] || dot.warn}"></span><span>${text}</span>`;
     }
 
-    function normalizeDayOrders() {
-      [1, 2, 3, 4].forEach((d) => {
-        const dayStops = STOPS.filter((s) => s.day === d).sort((a, b) => a.order - b.order);
-        dayStops.forEach((s, idx) => {
-          s.order = idx + 1;
+    function getPublicCol(colName) {
+      return collection(db, 'artifacts', APP_ID, 'public', 'data', colName);
+    }
+
+    function getPublicDoc(colName, docId) {
+      return doc(db, 'artifacts', APP_ID, 'public', 'data', colName, docId);
+    }
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+
+      signInAnonymously(auth).catch((err) => {
+        console.warn('Firebase anonymous auth warning:', err);
+        setSyncBadge('Lỗi kết nối', 'err');
+        stopsLoadError = true; updateView();
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (!user) return;
+        currentUser = user;
+        setSyncBadge('Đang tải lịch trình...', 'warn');
+
+        // Lắng nghe Stops
+        onSnapshot(getPublicCol('stops'), (snap) => {
+          stops = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+          stopsLoaded = true;
+          setSyncBadge(snap.metadata.fromCache ? 'Dữ liệu bộ nhớ đệm' : 'Đã đồng bộ', snap.metadata.fromCache ? 'warn' : 'ok');
+          stopsLoadError = false;
+          updateView();
+        }, (err) => {
+          console.error('Stops snapshot error:', err);
+          setSyncBadge('Lỗi quyền Firestore', 'err');
+          stopsLoadError = true; updateView();
         });
+
+        // Lắng nghe Expenses
+        onSnapshot(getPublicCol('expenses'), (snap) => {
+          expenses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderExpenses();
+        }, (err) => console.error('Expenses snapshot error:', err));
+
+        // Lắng nghe Photos
+        onSnapshot(getPublicCol('photos'), (snap) => {
+          const mapObj = {};
+          snap.docs.forEach((d) => {
+            const data = d.data();
+            if (!mapObj[data.stopId]) mapObj[data.stopId] = [];
+            mapObj[data.stopId].push({ id: d.id, ...data });
+          });
+          stopPhotos = mapObj;
+          updateView();
+        }, (err) => console.error('Photos snapshot error:', err));
+      });
+    } catch (e) {
+      console.error('Firebase init error:', e);
+      setSyncBadge('Lỗi khởi tạo', 'err');
+      stopsLoadError = true;
+    }
+
+    // Khởi tạo Bản đồ Leaflet
+    const map = L.map('map', { zoomControl: true }).setView([16.02, 108.25], 11);
+
+    const tileLayers = {
+      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }),
+      carto: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; CARTO'
+      }),
+      satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '&copy; Esri'
+      })
+    };
+
+    let activeLayer = tileLayers.osm.addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
+    const routeLayer = L.layerGroup().addTo(map);
+
+    document.querySelectorAll('.map-layer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layer;
+        if (!tileLayers[key]) return;
+        map.removeLayer(activeLayer);
+        activeLayer = tileLayers[key].addTo(map);
+        document.querySelectorAll('.map-layer-btn').forEach((b) => {
+          b.className = 'map-layer-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100';
+        });
+        btn.className = 'map-layer-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white';
+      });
+    });
+
+    // Chạm bản đồ để ghim tọa độ
+    map.on('click', (e) => {
+      if (!isPickingLocation) return;
+      const { lat, lng } = e.latlng;
+      document.getElementById('stopLatInput').value = lat.toFixed(6);
+      document.getElementById('stopLngInput').value = lng.toFixed(6);
+      isPickingLocation = false;
+      document.getElementById('pickModeBanner').classList.add('hidden');
+      document.getElementById('stopModal').classList.remove('hidden');
+      if (window.innerWidth < 1024) setMobileTab('list');
+    });
+
+    // Các hàm hỗ trợ
+    function createNumberIcon(label, color) {
+      return L.divIcon({
+        className: 'custom-number-marker',
+        html: `<div style="background:${color};width:28px;height:28px;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,0.28);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;">${label}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
       });
     }
 
-    // Tách tọa độ lat/lng từ link Google Maps phổ biến
-    function parseGoogleMapsCoords(url) {
+    function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function formatVND(amount) {
+      return new Intl.NumberFormat('vi-VN').format(Number(amount) || 0) + ' đ';
+    }
+
+    function parseGoogleMapsUrl(url) {
       if (!url) return null;
-      const text = url.trim();
       const patterns = [
-        /@(-?\d+\.\d+),\s*(-?\d+\.\d+)/,            // .../@16.0611,108.2275,17z
-        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,          // ...!3d16.0611!4d108.2275
-        /[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, // ...?q=16.0611,108.2275
-        /^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/        // Nhập trực tiếp 16.0611, 108.2275
+        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/
       ];
       for (const regex of patterns) {
-        const match = text.match(regex);
+        const match = url.match(regex);
         if (match) {
-          const lat = parseFloat(match[1]);
-          const lng = parseFloat(match[2]);
-          if (Number.isFinite(lat) && Number.isFinite(lng)) {
-            return { lat, lng };
-          }
+          return { lat: parseFloat(match[1]), lng: parseFloat(match[2]) };
         }
       }
       return null;
     }
 
-    function openStopModal(stopId = null) {
-      const modal = document.getElementById('stopModal');
-      const titleEl = document.getElementById('stopModalTitle');
-      const delBtn = document.getElementById('deleteStopBtn');
-      const statusEl = document.getElementById('mapUrlStatus');
+    function getSortedFilteredStops() {
+      const list = selectedDay === 'all'
+        ? [...stops]
+        : stops.filter((s) => String(s.day) === String(selectedDay));
+      return list.filter(s=>!hiddenDays.has(Number(s.day))).sort((a, b) => (a.day - b.day) || String(a.time || '').localeCompare(String(b.time || '')));
+    }
 
-      if (stopId) {
-        const stop = STOPS.find((s) => s.id === stopId);
-        if (!stop) return;
-        titleEl.textContent = 'Chỉnh sửa điểm dừng';
-        document.getElementById('stopEditId').value = stop.id;
-        document.getElementById('stopName').value = stop.name;
-        document.getElementById('stopDay').value = String(stop.day);
-        document.getElementById('stopTime').value = stop.time;
-        document.getElementById('stopCategory').value = stop.category;
-        document.getElementById('stopOrder').value = stop.order;
-        document.getElementById('stopMapUrl').value = stop.mapUrl || '';
-        document.getElementById('stopLat').value = stop.lat;
-        document.getElementById('stopLng').value = stop.lng;
-        document.getElementById('stopDesc').value = stop.desc;
-        document.getElementById('stopTip').value = stop.tip || '';
-        statusEl.textContent = 'Dán link Google Maps để cập nhật nhanh tọa độ.';
-        statusEl.className = 'text-[11px] text-slate-500 mt-1';
-        delBtn.classList.remove('hidden');
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabs');
+      if (!container) return;
+      container.innerHTML = '';
+      renderHiddenDays();
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.textContent = 'Tất cả';
+      allBtn.className = `px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
+        selectedDay === 'all' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+      }`;
+      allBtn.addEventListener('click', () => {
+        selectedDay = 'all';
+        renderDayTabs();
+        updateView();
+      });
+      container.appendChild(allBtn);
+
+      [1, 2, 3, 4].filter(day=>!hiddenDays.has(day)).forEach((day) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `Ngày ${day}`;
+        const active = selectedDay === String(day);
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
+          active ? 'text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`;
+        if (active) btn.style.backgroundColor = DAY_COLORS[day];
+        btn.addEventListener('click', () => {
+          selectedDay = String(day);
+          renderDayTabs();
+          updateView();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateView() {
+      const listEl = document.getElementById('stopList');
+      const visibleStops = getSortedFilteredStops();
+
+      // Xóa marker & route cũ
+      markersLayer.clearLayers();
+      routeLayer.clearLayers();
+      if (listEl) listEl.innerHTML = '';
+
+      const bounds = [];
+      const coordsByDay = {};
+      document.getElementById('tripStopCount').textContent = stops.length;
+      document.getElementById('tripPhotoCount').textContent = Object.values(stopPhotos).reduce((n,p)=>n+p.length,0);
+      let previousDay = null;
+      if (!visibleStops.length) listEl.innerHTML = stopsLoadError ? '<div class="list-empty">Không tải được lịch trình từ Firebase. Vui lòng kiểm tra kết nối.</div>' : !stopsLoaded ? '<div class="list-empty">Đang tải lịch trình từ Firebase...</div>' : stops.length && hiddenDays.size ? '<div class="list-empty">Không có điểm đến đang hiển thị. Mở mục Quản lý ngày đã qua để hiện lại lịch trình.</div>' : '<div class="list-empty">Chưa có điểm đến. Hãy thêm một địa điểm mới!</div>';
+
+      visibleStops.forEach((stop, idx) => {
+        const color = DAY_COLORS[stop.day] || '#0284c7';
+        const photos = stopPhotos[stop.id] || [];
+        const mapsLink = stop.mapsUrl && /^https?:\/\//i.test(stop.mapsUrl.trim())
+          ? stop.mapsUrl.trim()
+          : `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`;
+
+        // Thêm Marker
+        if (typeof stop.lat === 'number' && typeof stop.lng === 'number' && !isNaN(stop.lat) && !isNaN(stop.lng)) {
+          const marker = L.marker([stop.lat, stop.lng], {
+            icon: createNumberIcon(idx + 1, color)
+          }).addTo(markersLayer);
+
+          marker.bindPopup(`
+            <div style="min-width:170px">
+              <div style="font-size:11px;font-weight:700;color:${color}">Ngày ${stop.day} • ${escapeHTML(stop.time)}</div>
+              <div style="font-size:13px;font-weight:700;color:#0f172a;margin:2px 0">${escapeHTML(stop.name)}</div>
+              <div style="font-size:11px;color:#475569;margin-bottom:6px">${escapeHTML(stop.desc)}</div>
+              <a href="${escapeHTML(mapsLink)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:600;color:#0284c7;text-decoration:none">Mở Google Maps →</a>
+            </div>
+          `);
+
+          bounds.push([stop.lat, stop.lng]);
+          if (!coordsByDay[stop.day]) coordsByDay[stop.day] = [];
+          coordsByDay[stop.day].push([stop.lat, stop.lng]);
+        }
+
+        // Thêm Card danh sách
+        if (listEl) {
+          const card = document.createElement('div');
+          if(previousDay !== stop.day){
+            const heading = document.createElement('div'); heading.className='day-heading';
+            heading.textContent = 'Ngày '+stop.day+' · '+visibleStops.filter(x=>x.day===stop.day).length+' điểm đến';
+            const hideBtn=document.createElement('button'); hideBtn.type='button'; hideBtn.textContent='✓ Ẩn ngày'; hideBtn.title='Ẩn ngày đã qua (không xóa dữ liệu)'; hideBtn.setAttribute('aria-label',`Ẩn ngày ${stop.day}`); hideBtn.addEventListener('click',()=>setDayHidden(stop.day,true)); heading.appendChild(hideBtn);
+            listEl.appendChild(heading); previousDay=stop.day;
+          }
+          card.className = 'stop-card';
+          card.style.borderLeftWidth = '4px';
+          card.style.borderLeftColor = color;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="stop-time flex items-center gap-1.5 text-[11px] font-semibold" style="color:${color}">
+                  <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700">#${idx + 1}</span>
+                  <span>Ngày ${stop.day}</span>
+                  ${stop.time ? `<span class="text-slate-400">•</span><span class="text-slate-500 font-medium">${escapeHTML(stop.time)}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(stop.name)}</h3>
+                ${stop.desc ? `<p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${escapeHTML(stop.desc)}</p>` : ''}
+              </div>
+              <button type="button" class="edit-stop-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">
+                Sửa
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100">
+              <a href="${escapeHTML(mapsLink)}" target="_blank" rel="noopener noreferrer" class="maps-link-btn px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">
+                Google Maps →
+              </a>
+              <button type="button" class="add-photo-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">
+                + Ảnh
+              </button>
+              ${photos.length > 0 ? `
+                <button type="button" class="view-photo-btn px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-semibold">
+                  Xem ${photos.length} ảnh
+                </button>
+              ` : ''}
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('button') || e.target.closest('a')) return;
+            if (window.innerWidth < 1024) setMobileTab('map');
+            map.setView([stop.lat, stop.lng], 14, { animate: true });
+          });
+
+          card.querySelector('.edit-stop-btn').addEventListener('click', () => openStopModal(stop));
+          card.querySelector('.add-photo-btn').addEventListener('click', () => {
+            currentPhotoStopId = stop.id;
+            document.getElementById('photoFileInput').click();
+          });
+          const viewBtn = card.querySelector('.view-photo-btn');
+          if (viewBtn) viewBtn.addEventListener('click', () => openPhotoModal(stop.id));
+
+          listEl.appendChild(card);
+        }
+      });
+
+      // Vẽ đường nối tuyến theo ngày
+      Object.keys(coordsByDay).forEach((d) => {
+        if (coordsByDay[d].length > 1) {
+          L.polyline(coordsByDay[d], {
+            color: DAY_COLORS[d] || '#0284c7',
+            weight: 3,
+            opacity: 0.75,
+            dashArray: '6, 8'
+          }).addTo(routeLayer);
+        }
+      });
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+      }
+    }
+
+    function switchSidebarMode(mode) {
+      const itinerarySection = document.getElementById('itinerarySection');
+      const expenseSection = document.getElementById('expenseSection');
+      const btnItin = document.getElementById('modeItineraryBtn');
+      const btnExp = document.getElementById('modeExpenseBtn');
+
+      if (mode === 'expense') {
+        itinerarySection.classList.add('hidden');
+        expenseSection.classList.remove('hidden');
+        btnItin.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        btnExp.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all flex items-center justify-center gap-1.5';
+        renderExpenses();
       } else {
-        titleEl.textContent = 'Thêm điểm dừng mới';
-        document.getElementById('stopEditId').value = '';
-        document.getElementById('stopForm').reset();
-        const defaultDay = currentDay === 'all' ? 1 : currentDay;
-        document.getElementById('stopDay').value = String(defaultDay);
-        const countInDay = STOPS.filter((s) => s.day === defaultDay).length;
-        document.getElementById('stopOrder').value = countInDay + 1;
-        document.getElementById('stopMapUrl').value = '';
-        document.getElementById('stopLat').value = '16.0600';
-        document.getElementById('stopLng').value = '108.2200';
-        statusEl.textContent = 'Hỗ trợ link có dạng @lat,lng, ?q=lat,lng, ?ll=lat,lng hoặc !3dlat!4dlng.';
-        statusEl.className = 'text-[11px] text-slate-500 mt-1';
-        delBtn.classList.add('hidden');
+        expenseSection.classList.add('hidden');
+        itinerarySection.classList.remove('hidden');
+        btnItin.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all';
+        btnExp.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5';
+      }
+    }
+
+    function renderExpenses() {
+      const listEl = document.getElementById('expenseList');
+      const totalEl = document.getElementById('expenseTotal');
+      const badgeEl = document.getElementById('expenseTotalBadge');
+      const total = expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+      if (totalEl) totalEl.textContent = formatVND(total);
+      const breakdown = document.getElementById('expenseBreakdown');
+      breakdown.replaceChildren();
+      const grid = document.createElement('div'); grid.className='grid grid-cols-2 gap-2';
+      for(let day=1;day<=4;day++){const cell=document.createElement('div');cell.className='rounded-lg p-2 bg-white/10';cell.textContent='Ngày '+day+' · '+formatVND(expenses.filter(x=>Number(x.day)===day).reduce((n,x)=>n+(Number(x.amount)||0),0));grid.appendChild(cell);}breakdown.appendChild(grid);
+      if (badgeEl) badgeEl.textContent = formatVND(total);
+      if (!listEl) return;
+
+      listEl.innerHTML = '';
+      if (expenses.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Chưa có khoản chi nào.</p>';
+        return;
       }
 
-      modal.classList.remove('hidden');
+      expenses.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200 shadow-xs';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(item.title)}</p>
+            <p class="text-[11px] text-slate-500">Ngày ${item.day} • ${escapeHTML(item.category)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold text-emerald-600">${formatVND(item.amount)}</span>
+            <button type="button" class="text-slate-400 hover:text-rose-500 text-sm font-bold px-1">×</button>
+          </div>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          expenses = expenses.filter((x) => x.id !== item.id);
+          if (currentUser) deleteDoc(getPublicDoc('expenses', item.id)).catch(console.error);
+          renderExpenses();
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    // Modal Thêm / Sửa điểm dừng
+    function openStopModal(stop = null) {
+      document.getElementById('stopModalTitle').textContent = stop ? 'Sửa điểm dừng' : 'Thêm điểm dừng';
+      document.getElementById('stopIdInput').value = stop ? stop.id : '';
+      document.getElementById('stopNameInput').value = stop ? stop.name : '';
+      document.getElementById('stopDayInput').value = stop ? stop.day : (selectedDay === 'all' ? ([1,2,3,4].find(d=>!hiddenDays.has(d)) || 1) : selectedDay);
+      document.getElementById('stopTimeInput').value = stop ? (stop.time || '') : '';
+      document.getElementById('stopDescInput').value = stop ? (stop.desc || '') : '';
+      document.getElementById('stopMapsUrlInput').value = stop ? (stop.mapsUrl || '') : '';
+      document.getElementById('stopLatInput').value = stop ? stop.lat : '16.0544';
+      document.getElementById('stopLngInput').value = stop ? stop.lng : '108.2022';
+
+      const delBtn = document.getElementById('deleteStopBtn');
+      if (stop) delBtn.classList.remove('hidden');
+      else delBtn.classList.add('hidden');
+
+      document.getElementById('stopModal').classList.remove('hidden');
     }
 
     function closeStopModal() {
       document.getElementById('stopModal').classList.add('hidden');
     }
 
-    // Dữ liệu ảnh theo từng điểm (lưu trong bộ nhớ phiên hiện tại)
-    // Dạng: { [stopId]: [{ id, dataUrl, name, createdAt }] }
-    const stopPhotos = {};
-    let pendingUploadStopId = null;
-    let activeGalleryStopId = null;
-
-    // Dữ liệu chi tiêu chuyến đi (khởi tạo sẵn vài khoản mẫu để dễ hình dung)
-    let expenses = [
-      { id: 'ex-1', title: 'Vé cáp treo Bà Nà Hills (tham khảo)', amount: 900000, category: 'Vé tham quan', day: 3 },
-      { id: 'ex-2', title: 'Ăn tối hải sản Mỹ Khê', amount: 450000, category: 'Ăn uống', day: 1 },
-      { id: 'ex-3', title: 'Vé thuyền thúng Rừng Dừa Bảy Mẫu', amount: 150000, category: 'Vé tham quan', day: 2 }
-    ];
-
-    function formatVND(amount) {
-      return new Intl.NumberFormat('vi-VN').format(amount) + ' ₫';
-    }
-
-    function switchSidebarMode(mode) {
-      const itPanel = document.getElementById('itineraryPanel');
-      const exPanel = document.getElementById('expensePanel');
-      const itBtn = document.getElementById('modeItineraryBtn');
-      const exBtn = document.getElementById('modeExpenseBtn');
-
-      if (mode === 'itinerary') {
-        itPanel.classList.remove('hidden');
-        exPanel.classList.add('hidden');
-        itBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5';
-        exBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 transition flex items-center justify-center gap-1.5';
-      } else {
-        itPanel.classList.add('hidden');
-        exPanel.classList.remove('hidden');
-        exBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5';
-        itBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 transition flex items-center justify-center gap-1.5';
-        renderExpenses();
-      }
-    }
-
-    function triggerPhotoUpload(stopId) {
-      pendingUploadStopId = stopId;
-      const input = document.getElementById('photoFileInput');
-      input.value = '';
-      input.click();
-    }
-
-    function handlePhotoFilesSelected(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length || !pendingUploadStopId) return;
-      const targetId = pendingUploadStopId;
-      if (!stopPhotos[targetId]) stopPhotos[targetId] = [];
-
-      let loaded = 0;
-      files.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          stopPhotos[targetId].push({
-            id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-            dataUrl: e.target.result,
-            name: file.name,
-            createdAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-          });
-          loaded++;
-          if (loaded === files.length) {
-            updateView();
-            if (activeGalleryStopId === targetId) {
-              openPhotoModal(targetId);
-            }
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
+    // Album ảnh
     function openPhotoModal(stopId) {
-      const stop = STOPS.find((s) => s.id === stopId);
-      if (!stop) return;
-      activeGalleryStopId = stopId;
+      const stop = stops.find((s) => s.id === stopId);
       const photos = stopPhotos[stopId] || [];
-
-      document.getElementById('photoModalTitle').textContent = stop.name;
-      document.getElementById('photoModalSubtitle').textContent = `${photos.length} ảnh đã lưu trong phiên này`;
-
-      const grid = document.getElementById('photoModalGrid');
+      document.getElementById('photoModalTitle').textContent = stop ? `Ảnh: ${stop.name}` : 'Ảnh kỷ niệm';
+      const grid = document.getElementById('photoGrid');
       grid.innerHTML = '';
 
       if (photos.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-10 text-center text-slate-500">
-            <p class="text-sm font-semibold text-slate-700">Chưa có ảnh nào cho điểm này</p>
-            <p class="text-xs mt-1">Nhấn nút <strong>+ Thêm ảnh</strong> ở góc trên để tải ảnh từ máy.</p>
-          </div>
-        `;
+        grid.innerHTML = '<p class="col-span-full text-xs text-slate-400 text-center py-8">Chưa có ảnh nào.</p>';
       } else {
         photos.forEach((ph) => {
           const item = document.createElement('div');
-          item.className = 'relative group rounded-xl overflow-hidden bg-white border border-slate-200 shadow-sm';
+          item.className = 'relative group rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-100';
           item.innerHTML = `
-            <img src="${ph.dataUrl}" alt="${ph.name}" class="w-full h-48 object-cover" />
-            <div class="p-2 flex items-center justify-between gap-2 text-[11px] text-slate-600">
-              <span class="truncate font-medium">${ph.name}</span>
-              <span class="shrink-0 text-slate-400">${ph.createdAt}</span>
-            </div>
-            <button
-              type="button"
-              data-del-id="${ph.id}"
-              class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[11px] font-semibold shadow transition"
-            >
-              Xóa
-            </button>
+            <img src="${ph.dataUrl}" alt="photo" class="w-full h-full object-cover" />
+            <button type="button" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center">×</button>
           `;
           item.querySelector('button').addEventListener('click', () => {
             stopPhotos[stopId] = (stopPhotos[stopId] || []).filter((p) => p.id !== ph.id);
+            if (currentUser) deleteDoc(getPublicDoc('photos', ph.id)).catch(console.error);
             updateView();
             openPhotoModal(stopId);
           });
@@ -843,486 +761,154 @@
       document.getElementById('photoModal').classList.remove('hidden');
     }
 
-    function renderExpenses() {
-      const total = expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-      const grandTotalEl = document.getElementById('expenseGrandTotal');
-      const countLabelEl = document.getElementById('expenseCountLabel');
-      const badgeEl = document.getElementById('expenseTotalBadge');
-      if (grandTotalEl) grandTotalEl.textContent = formatVND(total);
-      if (countLabelEl) countLabelEl.textContent = `${expenses.length} khoản`;
-      if (badgeEl) {
-        badgeEl.textContent =
-          total >= 1000000 ? (total / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr' : Math.round(total / 1000) + 'k';
-      }
-
-      // Breakdown theo danh mục
-      const byCat = {};
-      expenses.forEach((e) => {
-        byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0);
-      });
-      const breakdownEl = document.getElementById('expenseBreakdown');
-      breakdownEl.innerHTML = '';
-      Object.entries(byCat).forEach(([cat, val]) => {
-        const pill = document.createElement('span');
-        pill.className = 'px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-sm';
-        pill.textContent = `${cat}: ${formatVND(val)}`;
-        breakdownEl.appendChild(pill);
-      });
-
-      const listEl = document.getElementById('expenseList');
-      listEl.innerHTML = '';
-
-      if (expenses.length === 0) {
-        listEl.innerHTML = `
-          <div class="py-8 text-center text-xs text-slate-500">
-            Chưa có khoản chi nào. Hãy thêm khoản chi đầu tiên ở biểu mẫu phía trên.
-          </div>
-        `;
-        return;
-      }
-
-      // Hiển thị mới nhất lên đầu
-      [...expenses].reverse().forEach((item) => {
-        const row = document.createElement('div');
-        row.className = 'p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3 shadow-sm';
-        row.innerHTML = `
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Ngày ${item.day}</span>
-              <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${item.category}</span>
-            </div>
-            <p class="text-xs font-bold text-slate-900 truncate">${item.title}</p>
-          </div>
-          <div class="text-right shrink-0 flex items-center gap-2">
-            <span class="text-xs font-extrabold text-emerald-700">${formatVND(item.amount)}</span>
-            <button
-              type="button"
-              class="text-slate-400 hover:text-rose-600 transition text-sm font-bold px-1"
-              title="Xóa khoản chi"
-            >&times;</button>
-          </div>
-        `;
-        row.querySelector('button').addEventListener('click', () => {
-          expenses = expenses.filter((e) => e.id !== item.id);
-          renderExpenses();
-        });
-        listEl.appendChild(row);
-      });
-    }
-
-    const TILE_LAYERS = {
-      osm: {
-        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        attribution: '&copy; OpenStreetMap contributors'
-      },
-      carto: {
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
-      },
-      satellite: {
-        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        attribution: '&copy; Esri World Imagery'
-      }
-    };
-
-    function setBasemap(key) {
-      const cfg = TILE_LAYERS[key] || TILE_LAYERS.osm;
-      if (currentTileLayer) {
-        map.removeLayer(currentTileLayer);
-      }
-      currentTileLayer = L.tileLayer(cfg.url, {
-        attribution: cfg.attribution,
-        maxZoom: 19
-      }).addTo(map);
-
-      document.querySelectorAll('.basemap-btn').forEach((btn) => {
-        const active = btn.dataset.basemap === key;
-        btn.className = `basemap-btn px-2.5 py-1 rounded-lg transition ${
-          active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-        }`;
-      });
-    }
-
-    // Khởi tạo bản đồ Leaflet
-    function initMap() {
-      map = L.map('map', {
-        zoomControl: true
-      }).setView([16.02, 108.22], 11);
-
-      setBasemap('osm');
-
-      markersLayer = L.layerGroup().addTo(map);
-      routeLayer = L.layerGroup().addTo(map);
-
-      document.querySelectorAll('.basemap-btn').forEach((btn) => {
-        btn.addEventListener('click', () => setBasemap(btn.dataset.basemap));
-      });
-
-      // Cho phép chạm trực tiếp lên bản đồ để lấy tọa độ khi thêm/sửa điểm
-      map.on('click', (e) => {
-        if (!isPickingLocation) return;
-        const { lat, lng } = e.latlng;
-        document.getElementById('stopLat').value = lat.toFixed(6);
-        document.getElementById('stopLng').value = lng.toFixed(6);
-        const statusEl = document.getElementById('mapUrlStatus');
-        statusEl.textContent = `Đã ghim tọa độ từ bản đồ: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        statusEl.className = 'text-[11px] text-emerald-600 font-semibold leading-snug';
-        isPickingLocation = false;
-        document.getElementById('pickLocationBanner').classList.add('hidden');
-        document.getElementById('stopModal').classList.remove('hidden');
-      });
-    }
-
-    // Tạo icon marker hình tròn có số thứ tự hoặc nhãn ngày
-    function createNumberIcon(label, color) {
-      return L.divIcon({
-        className: '',
-        html: `<div class="custom-marker" style="background-color: ${color};">${label}</div>`,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15],
-        popupAnchor: [0, -16]
-      });
-    }
-
-    // Render các nút lọc theo ngày ở thanh header
-    function renderDayTabs() {
-      const container = document.getElementById('dayTabs');
-      container.innerHTML = '';
-
-      ['all', 1, 2, 3, 4].forEach((key) => {
-        const cfg = DAY_CONFIG[key];
-        const isActive = currentDay === key;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = cfg.label;
-        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
-          isActive
-            ? 'text-white shadow-sm'
-            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-        }`;
-        if (isActive) {
-          btn.style.backgroundColor = cfg.color;
-        }
-        btn.addEventListener('click', () => {
-          currentDay = key;
-          renderDayTabs();
-          updateView();
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    // Cập nhật danh sách và bản đồ theo ngày đang chọn
-    function updateView() {
-      const cfg = DAY_CONFIG[currentDay];
-      document.getElementById('activeDayTitle').textContent = cfg.title;
-      document.getElementById('activeDaySubtitle').textContent = cfg.subtitle;
-
-      const filteredStops =
-        currentDay === 'all'
-          ? STOPS
-          : STOPS.filter((s) => s.day === currentDay);
-
-      // Xóa lớp cũ
-      markersLayer.clearLayers();
-      routeLayer.clearLayers();
-      Object.keys(markerRefs).forEach((k) => delete markerRefs[k]);
-
-      // Vẽ đường nối theo từng ngày
-      const daysToDraw = currentDay === 'all' ? [1, 2, 3, 4] : [currentDay];
-      daysToDraw.forEach((d) => {
-        const pts = STOPS.filter((s) => s.day === d)
-          .sort((a, b) => a.order - b.order)
-          .map((s) => [s.lat, s.lng]);
-        if (pts.length >= 2) {
-          L.polyline(pts, {
-            color: DAY_CONFIG[d].color,
-            weight: 4,
-            opacity: 0.72,
-            dashArray: '8, 8'
-          }).addTo(routeLayer);
-        }
-      });
-
-      // Render danh sách thẻ + markers
-      const listEl = document.getElementById('stopsList');
-      listEl.innerHTML = '';
-
-      const bounds = [];
-      const sortedStops = [...filteredStops].sort((a, b) => (a.day - b.day) || (a.order - b.order));
-      sortedStops.forEach((stop) => {
-        const dayColor = DAY_CONFIG[stop.day].color;
-        const badgeLabel = currentDay === 'all' ? `N${stop.day}` : stop.order;
-        bounds.push([stop.lat, stop.lng]);
-
-        // Tạo Marker trên bản đồ
-        const marker = L.marker([stop.lat, stop.lng], {
-          icon: createNumberIcon(badgeLabel, dayColor)
-        }).addTo(markersLayer);
-
-        const gmapsUrl = stop.mapUrl && stop.mapUrl.startsWith('http')
-          ? stop.mapUrl
-          : `https://www.google.com/maps/search/?api=1&query=${stop.lat},${stop.lng}`;
-        const photos = stopPhotos[stop.id] || [];
-        const thumbHtml = photos.length > 0
-          ? `<div class="mt-2 flex items-center gap-1.5">
-               ${photos.slice(0, 3).map((p) => `<img src="${p.dataUrl}" alt="${p.name}" class="w-11 h-11 rounded-lg object-cover border border-slate-200" />`).join('')}
-               ${photos.length > 3 ? `<span class="text-[11px] font-semibold text-slate-500">+${photos.length - 3}</span>` : ''}
-             </div>`
-          : '';
-
-        marker.bindPopup(`
-          <div class="min-w-[210px] max-w-[250px]">
-            <div class="flex items-center gap-1.5 mb-1">
-              <span style="background:${dayColor}" class="text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Ngày ${stop.day}</span>
-              <span class="text-[11px] font-medium text-slate-500">${stop.time}</span>
-            </div>
-            <h3 class="text-sm font-bold text-slate-900 leading-snug mb-1">${stop.name}</h3>
-            <p class="text-xs text-slate-600 leading-relaxed mb-2">${stop.desc}</p>
-            <div class="text-[11px] bg-amber-50 text-amber-900 rounded-lg p-2 mb-2 border border-amber-100">
-              <strong>Lưu ý:</strong> ${stop.tip}
-            </div>
-            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-              <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline">
-                Google Maps &rarr;
-              </a>
-              <span class="text-[11px] font-semibold text-slate-500">${photos.length} ảnh</span>
-            </div>
-          </div>
-        `);
-
-        markerRefs[stop.id] = marker;
-
-        // Tạo thẻ trong sidebar
-        const card = document.createElement('div');
-        card.className =
-          'stop-card w-full text-left p-3.5 rounded-2xl border border-slate-200/80 bg-white hover:border-sky-300 group cursor-pointer shadow-sm';
-        card.style.borderLeft = `4px solid ${dayColor}`;
-        card.innerHTML = `
-          <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background:${dayColor}">
-              ${badgeLabel}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2 mb-0.5">
-                <span class="text-[11px] font-semibold text-slate-500">${stop.time}</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${stop.category}</span>
-              </div>
-              <h3 class="text-sm font-bold text-slate-900 group-hover:text-sky-700 transition leading-snug">${stop.name}</h3>
-              <p class="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">${stop.desc}</p>
-              ${thumbHtml}
-              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2">
-                <button
-                  type="button"
-                  data-action="add-photo"
-                  class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold transition"
-                >
-                  + Thêm ảnh
-                </button>
-                <button
-                  type="button"
-                  data-action="view-photos"
-                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition"
-                >
-                  Xem ảnh (${photos.length})
-                </button>
-                <button
-                  type="button"
-                  data-action="edit-stop"
-                  class="ml-auto px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold transition"
-                >
-                  Sửa
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-        card.addEventListener('click', (e) => {
-          const actionBtn = e.target.closest('button[data-action]');
-          if (actionBtn) {
-            e.stopPropagation();
-            if (actionBtn.dataset.action === 'add-photo') {
-              triggerPhotoUpload(stop.id);
-            } else if (actionBtn.dataset.action === 'view-photos') {
-              openPhotoModal(stop.id);
-            } else if (actionBtn.dataset.action === 'edit-stop') {
-              openStopModal(stop.id);
-            }
-            return;
-          }
-          if (window.innerWidth < 1024) {
-            setMobileView('map');
-          }
-          setTimeout(() => {
-            map.flyTo([stop.lat, stop.lng], 14, { duration: 0.7 });
-            marker.openPopup();
-          }, window.innerWidth < 1024 ? 180 : 0);
-        });
-        listEl.appendChild(card);
-      });
-
-      // Căn chỉnh khung nhìn bản đồ bao trọn các điểm đang hiển thị
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
-      }
-    }
-
-    // Khởi chạy ứng dụng sau khi tải xong trang
-    window.addEventListener('load', () => {
-      try {
-        initMap();
-        renderDayTabs();
-        updateView();
-        renderExpenses();
-
-        // Sự kiện chuyển đổi chế độ Lịch trình / Chi tiêu
-        document.getElementById('modeItineraryBtn').addEventListener('click', () => switchSidebarMode('itinerary'));
-        document.getElementById('modeExpenseBtn').addEventListener('click', () => switchSidebarMode('expense'));
-
-        // Chuyển đổi Danh sách / Bản đồ trên điện thoại
-        document.getElementById('mobileShowListBtn').addEventListener('click', () => setMobileView('list'));
-        document.getElementById('mobileShowMapBtn').addEventListener('click', () => setMobileView('map'));
-        setMobileView('list');
-
-        // Sự kiện thêm ảnh
-        document.getElementById('photoFileInput').addEventListener('change', handlePhotoFilesSelected);
-        document.getElementById('closePhotoModalBtn').addEventListener('click', () => {
-          document.getElementById('photoModal').classList.add('hidden');
-          activeGalleryStopId = null;
-        });
-        document.getElementById('modalAddPhotoBtn').addEventListener('click', () => {
-          if (activeGalleryStopId) triggerPhotoUpload(activeGalleryStopId);
-        });
-        document.getElementById('photoModal').addEventListener('click', (e) => {
-          if (e.target.id === 'photoModal') {
-            document.getElementById('photoModal').classList.add('hidden');
-            activeGalleryStopId = null;
-          }
-        });
-
-        // Sự kiện thêm khoản chi tiêu
-        document.getElementById('expenseForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const title = document.getElementById('expTitle').value.trim();
-          const amount = Number(document.getElementById('expAmount').value);
-          const category = document.getElementById('expCategory').value;
-          const day = Number(document.getElementById('expDay').value);
-          if (!title || !amount || amount <= 0) return;
-
-          expenses.push({
-            id: 'ex-' + Date.now(),
-            title,
-            amount,
-            category,
-            day
-          });
-          e.target.reset();
-          renderExpenses();
-        });
-
-        // Đảm bảo Leaflet tính đúng kích thước trong khung Preview
-        setTimeout(() => map.invalidateSize(), 250);
-        window.addEventListener('resize', () => {
-          setMobileView(mobileActiveView);
-          map.invalidateSize();
-        });
-
-        document.getElementById('fitAllBtn').addEventListener('click', () => {
-          updateView();
-        });
-
-        // Chạm bản đồ để chọn tọa độ khi thêm/sửa điểm (rất tiện cho link rút gọn maps.app.goo.gl)
-        document.getElementById('pickOnMapBtn').addEventListener('click', () => {
-          isPickingLocation = true;
-          document.getElementById('stopModal').classList.add('hidden');
-          document.getElementById('pickLocationBanner').classList.remove('hidden');
-          if (window.innerWidth < 1024) {
-            setMobileView('map');
-          }
-        });
-        document.getElementById('cancelPickLocationBtn').addEventListener('click', () => {
-          isPickingLocation = false;
-          document.getElementById('pickLocationBanner').classList.add('hidden');
-          document.getElementById('stopModal').classList.remove('hidden');
-        });
-
-        // Sự kiện thêm / chỉnh sửa / xóa điểm trong lịch trình
-        document.getElementById('addStopBtn').addEventListener('click', () => openStopModal(null));
-        document.getElementById('closeStopModalBtn').addEventListener('click', closeStopModal);
-        document.getElementById('cancelStopBtn').addEventListener('click', closeStopModal);
-        document.getElementById('stopModal').addEventListener('click', (e) => {
-          if (e.target.id === 'stopModal') closeStopModal();
-        });
-
-        // Tự động tách tọa độ khi dán link Google Maps
-        document.getElementById('stopMapUrl').addEventListener('input', (e) => {
-          const val = e.target.value.trim();
-          const statusEl = document.getElementById('mapUrlStatus');
-          if (!val) {
-            statusEl.textContent = 'Hỗ trợ link có dạng @lat,lng, ?q=lat,lng, ?ll=lat,lng hoặc !3dlat!4dlng.';
-            statusEl.className = 'text-[11px] text-slate-500 mt-1';
-            return;
-          }
-          const coords = parseGoogleMapsCoords(val);
-          if (coords) {
-            document.getElementById('stopLat').value = coords.lat.toFixed(6);
-            document.getElementById('stopLng').value = coords.lng.toFixed(6);
-            statusEl.textContent = `Đã nhận diện tọa độ: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
-            statusEl.className = 'text-[11px] text-emerald-600 font-semibold leading-snug';
-          } else if (val.includes('maps.app.goo.gl') || val.includes('goo.gl/maps')) {
-            statusEl.textContent = 'Đã lưu link rút gọn! Bạn bấm "Chạm chọn bản đồ" để ghim đúng vị trí.';
-            statusEl.className = 'text-[11px] text-sky-600 font-semibold leading-snug';
-          } else {
-            statusEl.textContent = 'Đã lưu link Google Maps. Bấm "Chạm chọn bản đồ" hoặc nhập Lat/Lng thủ công.';
-            statusEl.className = 'text-[11px] text-amber-600 leading-snug';
-          }
-        });
-
-        document.getElementById('stopForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const editId = document.getElementById('stopEditId').value;
-          const mapUrl = document.getElementById('stopMapUrl').value.trim();
-          const payload = {
-            name: document.getElementById('stopName').value.trim(),
-            day: Number(document.getElementById('stopDay').value),
-            time: document.getElementById('stopTime').value.trim(),
-            category: document.getElementById('stopCategory').value.trim() || 'Tham quan',
-            order: Number(document.getElementById('stopOrder').value) || 1,
-            mapUrl,
-            lat: Number(document.getElementById('stopLat').value),
-            lng: Number(document.getElementById('stopLng').value),
-            desc: document.getElementById('stopDesc').value.trim() || 'Chưa có mô tả.',
-            tip: document.getElementById('stopTip').value.trim() || 'Không có lưu ý đặc biệt.'
+    function compressImage(file, maxWidth = 800, quality = 0.65) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
           };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
-          if (editId) {
-            const idx = STOPS.findIndex((s) => s.id === editId);
-            if (idx !== -1) {
-              STOPS[idx] = { ...STOPS[idx], ...payload };
-            }
-          } else {
-            STOPS.push({ id: 'stop-' + Date.now(), ...payload });
-          }
+    // Chuyển tab mobile
+    function setMobileTab(tab) {
+      const sidebar = document.getElementById('sidebarPanel');
+      const mapPanel = document.getElementById('mapPanel');
+      const tabList = document.getElementById('mobileTabList');
+      const tabMap = document.getElementById('mobileTabMap');
 
-          normalizeDayOrders();
-          closeStopModal();
-          updateView();
-        });
-
-        document.getElementById('deleteStopBtn').addEventListener('click', () => {
-          const editId = document.getElementById('stopEditId').value;
-          if (!editId) return;
-          const idx = STOPS.findIndex((s) => s.id === editId);
-          if (idx !== -1) {
-            STOPS.splice(idx, 1);
-            normalizeDayOrders();
-            closeStopModal();
-            updateView();
-          }
-        });
-      } catch (err) {
-        console.error('Lỗi khởi tạo bản đồ:', err);
+      if (tab === 'map') {
+        sidebar.classList.add('hidden');
+        mapPanel.classList.remove('hidden');
+        tabList.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition-all';
+        tabMap.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all';
+        setTimeout(() => map.invalidateSize(), 150);
+      } else {
+        mapPanel.classList.add('hidden');
+        sidebar.classList.remove('hidden');
+        tabList.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all';
+        tabMap.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 transition-all';
       }
+    }
+
+    // Gắn sự kiện UI
+    document.getElementById('fitTrip').addEventListener('click', () => updateView());
+    window.addEventListener('resize', () => { if(window.innerWidth >= 1024){ document.getElementById('sidebarPanel').classList.remove('hidden'); document.getElementById('mapPanel').classList.remove('hidden'); } else {setMobileTab('list');} map.invalidateSize(); });
+    document.getElementById('mobileTabList').addEventListener('click', () => setMobileTab('list'));
+    document.getElementById('mobileTabMap').addEventListener('click', () => setMobileTab('map'));
+    document.getElementById('modeItineraryBtn').addEventListener('click', () => switchSidebarMode('itinerary'));
+    document.getElementById('modeExpenseBtn').addEventListener('click', () => switchSidebarMode('expense'));
+    document.getElementById('addStopBtn').addEventListener('click', () => { if (!currentUser || !stopsLoaded || stopsLoadError) { alert('Chưa kết nối được Firebase. Vui lòng thử lại sau.'); return; } openStopModal(null); });
+    document.getElementById('closeStopModalBtn').addEventListener('click', closeStopModal);
+    document.getElementById('cancelStopBtn').addEventListener('click', closeStopModal);
+    document.getElementById('closePhotoModalBtn').addEventListener('click', () => {
+      document.getElementById('photoModal').classList.add('hidden');
+    });
+
+    document.getElementById('stopMapsUrlInput').addEventListener('input', (e) => {
+      const coords = parseGoogleMapsUrl(e.target.value.trim());
+      if (coords) {
+        document.getElementById('stopLatInput').value = coords.lat.toFixed(6);
+        document.getElementById('stopLngInput').value = coords.lng.toFixed(6);
+      }
+    });
+
+    document.getElementById('pickOnMapBtn').addEventListener('click', () => {
+      isPickingLocation = true;
+      closeStopModal();
+      document.getElementById('pickModeBanner').classList.remove('hidden');
+      if (window.innerWidth < 1024) setMobileTab('map');
+    });
+
+    document.getElementById('cancelPickBtn').addEventListener('click', () => {
+      isPickingLocation = false;
+      document.getElementById('pickModeBanner').classList.add('hidden');
+      document.getElementById('stopModal').classList.remove('hidden');
+    });
+
+    document.getElementById('stopForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('stopIdInput').value || `stop-${Date.now()}`;
+      const newStop = {
+        id,
+        name: document.getElementById('stopNameInput').value.trim(),
+        day: Number(document.getElementById('stopDayInput').value),
+        time: document.getElementById('stopTimeInput').value.trim(),
+        desc: document.getElementById('stopDescInput').value.trim(),
+        mapsUrl: document.getElementById('stopMapsUrlInput').value.trim(),
+        lat: parseFloat(document.getElementById('stopLatInput').value),
+        lng: parseFloat(document.getElementById('stopLngInput').value)
+      };
+
+      const existingIdx = stops.findIndex((s) => s.id === id);
+      if (existingIdx >= 0) stops[existingIdx] = newStop;
+      else stops.push(newStop);
+
+      if (currentUser) setDoc(getPublicDoc('stops', id), newStop).catch(err => { console.error(err); alert('Không lưu được điểm đến lên Firebase.'); });
+      closeStopModal();
+      updateView();
+    });
+
+    document.getElementById('deleteStopBtn').addEventListener('click', () => {
+      const id = document.getElementById('stopIdInput').value;
+      if (!id) return;
+      stops = stops.filter((s) => s.id !== id);
+      if (currentUser) deleteDoc(getPublicDoc('stops', id)).catch(err => { console.error(err); alert('Không xóa được điểm đến trên Firebase.'); });
+      closeStopModal();
+      updateView();
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newExp = {
+        id: `exp-${Date.now()}`,
+        title: document.getElementById('expTitle').value.trim(),
+        amount: Number(document.getElementById('expAmount').value),
+        day: Number(document.getElementById('expDay').value),
+        category: document.getElementById('expCategory').value
+      };
+      expenses.unshift(newExp);
+      if (currentUser) setDoc(getPublicDoc('expenses', newExp.id), newExp).catch(console.error);
+      e.target.reset();
+      renderExpenses();
+    });
+
+    document.getElementById('photoFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!currentPhotoStopId || files.length === 0) return;
+
+      for (const file of files) {
+        const dataUrl = await compressImage(file);
+        const photoObj = {
+          id: `ph-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          stopId: currentPhotoStopId,
+          dataUrl
+        };
+        if (!stopPhotos[currentPhotoStopId]) stopPhotos[currentPhotoStopId] = [];
+        stopPhotos[currentPhotoStopId].push(photoObj);
+        if (currentUser) setDoc(getPublicDoc('photos', photoObj.id), photoObj).catch(console.error);
+      }
+      e.target.value = '';
+      updateView();
+    });
+
+    // Khởi chạy lần đầu
+    window.addEventListener('load', () => {
+      renderDayTabs();
+      updateView();
+      renderExpenses();
+      setTimeout(() => map.invalidateSize(), 250);
     });
   </script>
 </body>
