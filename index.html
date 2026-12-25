@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch Trình & Bản Đồ Đà Nẵng 4N3Đ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:#1e293b;background:#f1f5f9;height:100vh;display:flex;flex-direction:column}
+header{background:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0}
+h1{font-size:18px;margin:0}
+button,input,select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1e293b}
+button{cursor:pointer;font-weight:600}
+button.on{background:#0f172a;color:#fff}
+main{flex:1;display:flex;min-height:0}
+aside{width:420px;overflow-y:auto;padding:12px}
+#map{flex:1;min-width:0}
+.card{background:#fff;border:1px solid #e2e8f0;border-left:4px solid;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;cursor:pointer}
+.card h3{margin:2px 0 4px;font-size:14px}
+.card p{margin:4px 0}
+.muted{color:#64748b;font-size:12px}
+.photos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.photos img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+form input:first-child{grid-column:span 2}
+.hide{display:none}
+@media(max-width:800px){
+  body{height:auto}
+  main{flex-direction:column-reverse}
+  aside{width:100%}
+  #map{flex:none;height:60vh}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Đà Nẵng 4N3Đ</h1>
+  <nav id="tabs"></nav>
+</header>
+<main>
+  <aside>
+    <button id="btnPlan" class="on">Lịch trình & Ảnh</button>
+    <button id="btnMoney">Chi tiêu</button>
+    <div id="plan"></div>
+    <div id="money" class="hide">
+      <h2 id="total"></h2>
+      <div id="byCat" class="muted"></div>
+      <form id="form">
+        <input id="title" required placeholder="Tên khoản chi">
+        <input id="amount" type="number" required min="1000" step="1000" placeholder="Số tiền (VNĐ)">
+        <select id="cat"><option>Ăn uống</option><option>Di chuyển</option><option>Vé tham quan</option><option>Lưu trú</option><option>Mua sắm</option><option>Khác</option></select>
+        <select id="day"><option value="1">Ngày 1</option><option value="2">Ngày 2</option><option value="3">Ngày 3</option><option value="4">Ngày 4</option></select>
+        <button>+ Thêm khoản chi</button>
+      </form>
+      <div id="expList"></div>
+    </div>
+  </aside>
+  <div id="map"></div>
+</main>
+<input id="file" type="file" accept="image/*" multiple class="hide">
+<script>
+const COLORS = { 1:'#0ea5e9', 2:'#10b981', 3:'#8b5cf6', 4:'#f59e0b' };
+// [ngày, giờ, tên, vĩ độ, kinh độ, mô tả, lưu ý]
+const STOPS = [
+ [1,'07:00 – 09:30','Sân bay Quốc tế Đà Nẵng (DAD)',16.0539,108.1994,'Hạ cánh từ Hà Nội, bắt Grab/taxi về khách sạn khu vực biển Mỹ Khê (10–15 phút).','Đặt xe trước hoặc ra đúng làn Grab/taxi ngoài ga đến.'],
+ [1,'10:30 – 13:30','Bãi biển Mỹ Khê (Khu lưu trú)',16.0601,108.2465,'Gửi hành lý, ăn trưa mì Quảng hoặc bún chả cá, tắm biển và nghỉ ngơi.','Đường Võ Nguyên Giáp tiện đi cả Sơn Trà lẫn Hội An.'],
+ [1,'14:30 – 16:30','Chùa Linh Ứng Bãi Bụt (Sơn Trà)',16.1003,108.2776,'Chiêm bái tượng Quan Thế Âm cao 67m, ngắm vịnh Đà Nẵng.','Mặc kín đáo. Chú ý khỉ, không cầm túi đồ ăn trên tay.'],
+ [1,'18:30 – 21:30','Cầu Rồng & Bờ Sông Hàn',16.0611,108.2275,'Ăn tối hải sản rồi dạo bộ ngắm Cầu Rồng, Cầu Tình Yêu.','Cuối tuần lúc 21:00 cầu có phun lửa và phun nước.'],
+ [2,'08:00 – 10:30','Ngũ Hành Sơn & Chùa Linh Ứng Non Nước',16.0046,108.2636,'Tham quan động Huyền Không, Vọng Giang Đài trên ngọn Thủy Sơn.','Đi sáng cho mát, mang giày đế bám tốt.'],
+ [2,'14:15 – 16:30','Rừng Dừa Bảy Mẫu (Cẩm Thanh)',15.8768,108.3746,'Đi thuyền thúng xuyên rừng dừa nước, xem múa thúng.','Mang mũ, kem chống nắng và túi chống nước.'],
+ [2,'17:00 – 21:00','Phố Cổ Hội An',15.8794,108.3282,'Ăn cao lầu, cơm gà, bánh mì, dạo phố đèn lồng, thả hoa đăng.','Khoảng 20:30 gọi xe về Mỹ Khê.'],
+ [3,'07:30 – 15:30','Sun World Bà Nà Hills & Chùa Linh Ứng Bà Nà',15.9977,107.9881,'Đi cáp treo sớm, check-in Cầu Vàng, Làng Pháp, viếng chùa.','Mang áo khoác mỏng vì trên cao se lạnh.'],
+ [3,'18:30 – 21:30','Chợ đêm Helio / Ẩm thực trung tâm',16.0365,108.2244,'Bánh tráng cuốn thịt heo, nem lụi, hải sản nướng.','Thư giãn nhẹ sau một ngày đi bộ nhiều.'],
+ [4,'08:30 – 10:30','Chợ Hàn (Mua quà đặc sản)',16.0680,108.2242,'Mua chả bò, mực rim me, bánh khô mè, tré trước khi trả phòng.','Hỏi giá trước, nhờ đóng thùng nếu ký gửi.'],
+ [4,'11:30 – 14:00','Sân bay Đà Nẵng (Về Hà Nội)',16.0539,108.1994,'Trả phòng, ra sân bay làm thủ tục về Hà Nội.','Có mặt trước giờ bay 90–120 phút.']
+].map((s, i) => ({ id:i, day:s[0], time:s[1], name:s[2], pos:[s[3], s[4]], desc:s[5], tip:s[6], photos:[] }));
+
+let expenses = [
+  { title:'Vé cáp treo Bà Nà (tham khảo)', amount:900000, cat:'Vé tham quan', day:3 },
+  { title:'Ăn tối hải sản Mỹ Khê', amount:450000, cat:'Ăn uống', day:1 },
+  { title:'Vé thuyền thúng', amount:150000, cat:'Vé tham quan', day:2 }
+];
+let current = 0, uploadTo = null, map, layer;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const vnd = n => n.toLocaleString('vi-VN') + ' ₫';
+
+function initMap() {
+  if (!window.L) {
+    $('map').textContent = 'Không tải được thư viện bản đồ. Hãy kiểm tra mạng rồi tải lại trang.';
+    return;
+  }
+  map = L.map('map').setView([16.02, 108.22], 11);
+  const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap' });
+  const light = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap © CARTO' });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution:'© Esri' });
+  (location.protocol === 'file:' ? light : street).addTo(map);
+  L.control.layers({ 'Đường phố':street, 'Tối giản':light, 'Vệ tinh':sat }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+}
+
+function render() {
+  $('tabs').replaceChildren(...[0,1,2,3,4].map(d => {
+    const b = el('button', d ? 'Ngày ' + d : 'Tất cả', d === current ? 'on' : '');
+    b.onclick = () => { current = d; render(); };
+    return b;
+  }));
+  const list = STOPS.filter(s => !current || s.day === current);
+  if (map) layer.clearLayers();
+  $('plan').replaceChildren(...list.map(s => {
+    const card = el('div', '', 'card');
+    card.style.borderLeftColor = COLORS[s.day];
+    const photos = el('div', '', 'photos');
+    s.photos.forEach((src, i) => {
+      const img = el('img');
+      img.src = src;
+      img.title = 'Nhấn để xóa';
+      img.onclick = e => {
+        e.stopPropagation();
+        if (confirm('Xóa ảnh này?')) { s.photos.splice(i, 1); render(); }
+      };
+      photos.append(img);
+    });
+    const add = el('button', '+ Thêm ảnh');
+    add.onclick = e => { e.stopPropagation(); uploadTo = s; $('file').value = ''; $('file').click(); };
+    card.append(el('div', `Ngày ${s.day} · ${s.time}`, 'muted'), el('h3', s.name),
+      el('p', s.desc), el('p', 'Lưu ý: ' + s.tip, 'muted'), photos, add);
+    if (map) {
+      const link = `https://www.google.com/maps/search/?api=1&query=${s.pos}`;
+      const marker = L.circleMarker(s.pos, { radius:10, color:'#fff', fillColor:COLORS[s.day], fillOpacity:1 })
+        .bindPopup(`<b>${s.name}</b><br>${s.time}<br><a href="${link}" target="_blank">Google Maps</a>`)
+        .addTo(layer);
+      card.onclick = () => { map.setView(s.pos, 14); marker.openPopup(); };
+    }
+    return card;
+  }));
+  if (map) {
+    [1,2,3,4].filter(d => !current || d === current).forEach(d =>
+      L.polyline(STOPS.filter(s => s.day === d).map(s => s.pos), { color:COLORS[d], dashArray:'8' }).addTo(layer));
+    map.fitBounds(list.map(s => s.pos), { padding:[40,40], maxZoom:14 });
+  }
+}
+
+function renderMoney() {
+  $('total').textContent = 'Tổng: ' + vnd(expenses.reduce((a, e) => a + e.amount, 0));
+  const cats = {};
+  expenses.forEach(e => cats[e.cat] = (cats[e.cat] || 0) + e.amount);
+  $('byCat').textContent = Object.entries(cats).map(([c, v]) => `${c}: ${vnd(v)}`).join(' | ');
+  $('expList').replaceChildren(...expenses.map((e, i) => {
+    const card = el('div', '', 'card');
+    const del = el('button', 'Xóa');
+    del.onclick = () => { expenses.splice(i, 1); renderMoney(); };
+    card.append(el('h3', e.title), el('p', `Ngày ${e.day} · ${e.cat} · ${vnd(e.amount)}`), del);
+    return card;
+  }));
+}
+
+$('file').onchange = e => [...e.target.files].forEach(f => {
+  const reader = new FileReader();
+  const stop = uploadTo;
+  reader.onload = () => { stop.photos.push(reader.result); render(); };
+  reader.readAsDataURL(f);
+});
+$('form').onsubmit = e => {
+  e.preventDefault();
+  expenses.push({ title:$('title').value, amount:Number($('amount').value), cat:$('cat').value, day:Number($('day').value) });
+  e.target.reset();
+  renderMoney();
+};
+[['btnPlan', true], ['btnMoney', false]].forEach(([id, isPlan]) => $(id).onclick = () => {
+  $('plan').classList.toggle('hide', !isPlan);
+  $('money').classList.toggle('hide', isPlan);
+  $('btnPlan').classList.toggle('on', isPlan);
+  $('btnMoney').classList.toggle('on', !isPlan);
+});
+initMap();
+render();
+renderMoney();
+</script>
+</body>
+</html>
