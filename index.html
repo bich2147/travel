@@ -197,13 +197,15 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <select id="expDay" class="px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="1">Ngày 1</option>
+                <option value="0">Trước khi đi (Chuẩn bị)</option>
+                <option value="1" selected>Ngày 1</option>
                 <option value="2">Ngày 2</option>
                 <option value="3">Ngày 3</option>
                 <option value="4">Ngày 4</option>
               </select>
               <select id="expCategory" class="px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="Ăn uống">Ăn uống</option>
+                <option value="Vé máy bay">Vé máy bay</option>
+                <option value="Ăn uống" selected>Ăn uống</option>
                 <option value="Di chuyển">Di chuyển</option>
                 <option value="Vé tham quan">Vé tham quan</option>
                 <option value="Khách sạn">Khách sạn</option>
@@ -211,6 +213,7 @@
                 <option value="Khác">Khác</option>
               </select>
             </div>
+            <input id="expNote" type="text" placeholder="Ghi chú (tùy chọn, VD: Hãng bay, số vé...)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
               + Ghi khoản chi
             </button>
@@ -736,6 +739,11 @@
       const breakdown = document.getElementById('expenseBreakdown');
       breakdown.replaceChildren();
       const grid = document.createElement('div'); grid.className='grid grid-cols-2 gap-2';
+      const prepTotal = expenses.filter(x=>Number(x.day)===0).reduce((n,x)=>n+(Number(x.amount)||0),0);
+      const prepCell = document.createElement('div');
+      prepCell.className='rounded-lg p-2 bg-white/10 col-span-2';
+      prepCell.textContent='Trước khi đi · '+formatVND(prepTotal);
+      grid.appendChild(prepCell);
       for(let day=1;day<=4;day++){const cell=document.createElement('div');cell.className='rounded-lg p-2 bg-white/10';cell.textContent='Ngày '+day+' · '+formatVND(expenses.filter(x=>Number(x.day)===day).reduce((n,x)=>n+(Number(x.amount)||0),0));grid.appendChild(cell);}breakdown.appendChild(grid);
       if (badgeEl) badgeEl.textContent = formatVND(total);
       if (!listEl) return;
@@ -748,12 +756,14 @@
 
       expenses.forEach((item) => {
         const payerName = item.payer || 'Bích';
+        const dayLabel = Number(item.day) === 0 ? 'Trước khi đi' : `Ngày ${item.day}`;
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200 shadow-xs';
         row.innerHTML = `
           <div class="min-w-0">
             <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(item.title)}</p>
-            <p class="text-[11px] text-slate-500">Ngày ${item.day} • ${escapeHTML(item.category)} • Người trả: <span class="font-semibold text-slate-700">${escapeHTML(payerName)}</span></p>
+            <p class="text-[11px] text-slate-500">${dayLabel} • ${escapeHTML(item.category)} • Người trả: <span class="font-semibold text-slate-700">${escapeHTML(payerName)}</span></p>
+            ${item.note ? `<p class="text-[11px] text-slate-400 mt-0.5 italic">${escapeHTML(item.note)}</p>` : ''}
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="text-xs font-extrabold text-emerald-600">${formatVND(item.amount)}</span>
@@ -943,7 +953,8 @@
         amount: Number(rawAmount) || 0,
         payer: payerValue,
         day: Number(document.getElementById('expDay').value),
-        category: document.getElementById('expCategory').value
+        category: document.getElementById('expCategory').value,
+        note: document.getElementById('expNote').value.trim()
       };
       expenses.unshift(newExp);
       if (currentUser) setDoc(getPublicDoc('expenses', newExp.id), newExp).catch(console.error);
