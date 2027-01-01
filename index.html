@@ -271,7 +271,11 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Khung giờ</label>
-            <input id="stopTimeInput" type="text" placeholder="VD: 14:30 - 16:30" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <div class="flex items-center gap-1.5">
+              <input id="stopTimeStartInput" type="time" class="flex-1 min-w-0 px-2 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <span class="text-slate-400 text-xs font-bold">–</span>
+              <input id="stopTimeEndInput" type="time" class="flex-1 min-w-0 px-2 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
           </div>
         </div>
 
@@ -785,7 +789,9 @@
       document.getElementById('stopIdInput').value = stop ? stop.id : '';
       document.getElementById('stopNameInput').value = stop ? stop.name : '';
       document.getElementById('stopDayInput').value = stop ? stop.day : (selectedDay === 'all' ? 1 : selectedDay);
-      document.getElementById('stopTimeInput').value = stop ? (stop.time || '') : '';
+      const timeParts = (stop?.time || '').split(/\s*[-–]\s*/);
+      document.getElementById('stopTimeStartInput').value = /^\d{2}:\d{2}$/.test(timeParts[0] || '') ? timeParts[0] : '';
+      document.getElementById('stopTimeEndInput').value = /^\d{2}:\d{2}$/.test(timeParts[1] || '') ? timeParts[1] : '';
       document.getElementById('stopDescInput').value = stop ? (stop.desc || '') : '';
       document.getElementById('stopMapsUrlInput').value = stop ? (stop.mapsUrl || '') : '';
       document.getElementById('stopLatInput').value = stop ? stop.lat : '16.0544';
@@ -913,11 +919,16 @@
     document.getElementById('stopForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('stopIdInput').value || `stop-${Date.now()}`;
+      const startTime = document.getElementById('stopTimeStartInput').value;
+      const endTime = document.getElementById('stopTimeEndInput').value;
+      const formattedTime = startTime && endTime
+        ? `${startTime} - ${endTime}`
+        : (startTime || endTime || '');
       const newStop = {
         id,
         name: document.getElementById('stopNameInput').value.trim(),
         day: Number(document.getElementById('stopDayInput').value),
-        time: document.getElementById('stopTimeInput').value.trim(),
+        time: formattedTime,
         desc: document.getElementById('stopDescInput').value.trim(),
         mapsUrl: document.getElementById('stopMapsUrlInput').value.trim(),
         lat: parseFloat(document.getElementById('stopLatInput').value),
