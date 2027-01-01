@@ -168,60 +168,62 @@
 
       <!-- KHU VỰC 2: CHI TIÊU -->
       <section id="expenseSection" class="hidden flex-1 flex flex-col overflow-hidden">
-        <div class="p-3 bg-white border-b border-slate-200 shrink-0 space-y-3">
-          <!-- Thẻ tổng chi phí -->
-          <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
-            <p class="text-xs text-emerald-100 font-medium">Tổng chi tiêu chuyến đi</p>
-            <p id="expenseTotal" class="text-2xl font-extrabold mt-0.5">0 đ</p>
-            <!-- Chia trung bình theo số người -->
-            <div class="mt-2.5 flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3 py-2">
-              <div class="flex items-center gap-1.5 text-xs text-emerald-50">
-                <span>Chia cho</span>
-                <input id="splitPeopleInput" type="number" min="1" value="1" class="w-12 px-1.5 py-0.5 rounded-lg bg-white/20 text-white font-bold text-center focus:outline-none focus:ring-2 focus:ring-white/50" style="min-height:28px;border:none!important;" />
-                <span>người</span>
+        <div class="flex-1 overflow-y-auto">
+          <div class="p-3 bg-white border-b border-slate-200 shrink-0 space-y-3">
+            <!-- Thẻ tổng chi phí -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+              <p class="text-xs text-emerald-100 font-medium">Tổng chi tiêu chuyến đi</p>
+              <p id="expenseTotal" class="text-2xl font-extrabold mt-0.5">0 đ</p>
+              <!-- Chia trung bình theo số người -->
+              <div class="mt-2.5 flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-1.5 text-xs text-emerald-50">
+                  <span>Chia cho</span>
+                  <input id="splitPeopleInput" type="number" min="1" value="1" class="w-12 px-1.5 py-0.5 rounded-lg bg-white/20 text-white font-bold text-center focus:outline-none focus:ring-2 focus:ring-white/50" style="min-height:28px;border:none!important;" />
+                  <span>người</span>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[10px] text-emerald-100">Trung bình / người</span>
+                  <strong id="expensePerPerson" class="text-sm font-extrabold">0 đ</strong>
+                </div>
               </div>
-              <div class="text-right">
-                <span class="block text-[10px] text-emerald-100">Trung bình / người</span>
-                <strong id="expensePerPerson" class="text-sm font-extrabold">0 đ</strong>
-              </div>
+              <div id="expenseBreakdown" class="mt-3 text-sm"></div>
             </div>
-            <div id="expenseBreakdown" class="mt-3 text-sm"></div>
+
+            <!-- Form thêm chi tiêu -->
+            <form id="expenseForm" class="space-y-2">
+              <input id="expTitle" type="text" required placeholder="Tên khoản chi (VD: Ăn tối hải sản)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="expAmount" type="text" inputmode="numeric" required placeholder="Số tiền (VD: 150.000)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input id="expPayer" type="text" value="Bích" placeholder="Người trả (VD: Bích)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="expDay" class="px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="0">Trước khi đi (Chuẩn bị)</option>
+                  <option value="1" selected>Ngày 1</option>
+                  <option value="2">Ngày 2</option>
+                  <option value="3">Ngày 3</option>
+                  <option value="4">Ngày 4</option>
+                </select>
+                <select id="expCategory" class="px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Vé máy bay">Vé máy bay</option>
+                  <option value="Ăn uống" selected>Ăn uống</option>
+                  <option value="Di chuyển">Di chuyển</option>
+                  <option value="Vé tham quan">Vé tham quan</option>
+                  <option value="Khách sạn">Khách sạn</option>
+                  <option value="Mua sắm">Mua sắm</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+              <input id="expNote" type="text" placeholder="Ghi chú (tùy chọn, VD: Hãng bay, số vé...)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
+                + Ghi khoản chi
+              </button>
+            </form>
           </div>
 
-          <!-- Form thêm chi tiêu -->
-          <form id="expenseForm" class="space-y-2">
-            <input id="expTitle" type="text" required placeholder="Tên khoản chi (VD: Ăn tối hải sản)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <div class="grid grid-cols-2 gap-2">
-              <input id="expAmount" type="text" inputmode="numeric" required placeholder="Số tiền (VD: 150.000)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <input id="expPayer" type="text" value="Bích" placeholder="Người trả (VD: Bích)" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <select id="expDay" class="px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="0">Trước khi đi (Chuẩn bị)</option>
-                <option value="1" selected>Ngày 1</option>
-                <option value="2">Ngày 2</option>
-                <option value="3">Ngày 3</option>
-                <option value="4">Ngày 4</option>
-              </select>
-              <select id="expCategory" class="px-2 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="Vé máy bay">Vé máy bay</option>
-                <option value="Ăn uống" selected>Ăn uống</option>
-                <option value="Di chuyển">Di chuyển</option>
-                <option value="Vé tham quan">Vé tham quan</option>
-                <option value="Khách sạn">Khách sạn</option>
-                <option value="Mua sắm">Mua sắm</option>
-                <option value="Khác">Khác</option>
-              </select>
-            </div>
-            <input id="expNote" type="text" placeholder="Ghi chú (tùy chọn, VD: Hãng bay, số vé...)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
-              + Ghi khoản chi
-            </button>
-          </form>
+          <!-- Danh sách chi tiêu -->
+          <div id="expenseList" class="p-3 space-y-2"></div>
         </div>
-
-        <!-- Danh sách chi tiêu -->
-        <div id="expenseList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
       </section>
     </aside>
 
@@ -387,6 +389,35 @@
     let isPickingLocation = false;
     let currentUser = null;
 
+    // Khởi tạo dữ liệu dự phòng từ localStorage để không bị mất khi mở lại
+    try {
+      const savedExpenses = JSON.parse(localStorage.getItem('dn_expenses') || '[]');
+      if (Array.isArray(savedExpenses)) expenses = savedExpenses;
+      const savedSplit = parseInt(localStorage.getItem('dn_split_people'), 10);
+      if (savedSplit >= 1) {
+        const splitInput = document.getElementById('splitPeopleInput');
+        if (splitInput) splitInput.value = savedSplit;
+      }
+    } catch (e) {
+      console.warn('localStorage load warning:', e);
+    }
+
+    function saveLocalExpenses() {
+      try {
+        localStorage.setItem('dn_expenses', JSON.stringify(expenses));
+      } catch (e) {}
+    }
+
+    function saveSplitPeople(count) {
+      const validCount = Math.max(1, parseInt(count, 10) || 1);
+      try {
+        localStorage.setItem('dn_split_people', String(validCount));
+      } catch (e) {}
+      if (currentUser && db) {
+        setDoc(getPublicDoc('settings', 'general'), { splitPeople: validCount }, { merge: true }).catch(console.error);
+      }
+    }
+
     // Khởi tạo Firebase
     let db = null;
     let auth = null;
@@ -449,9 +480,27 @@
 
         // Lắng nghe Expenses
         onSnapshot(getPublicCol('expenses'), (snap) => {
-          expenses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (!snap.empty) {
+            expenses = snap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveLocalExpenses();
+          }
           renderExpenses();
         }, (err) => console.error('Expenses snapshot error:', err));
+
+        // Lắng nghe Settings (số lượng người chia)
+        onSnapshot(getPublicDoc('settings', 'general'), (snap) => {
+          if (snap.exists() && snap.data()?.splitPeople >= 1) {
+            const count = snap.data().splitPeople;
+            const splitInput = document.getElementById('splitPeopleInput');
+            if (splitInput && Number(splitInput.value) !== count) {
+              splitInput.value = count;
+              try { localStorage.setItem('dn_split_people', String(count)); } catch (e) {}
+              renderExpenses();
+            }
+          }
+        }, (err) => console.error('Settings snapshot error:', err));
 
         // Lắng nghe Photos
         onSnapshot(getPublicCol('photos'), (snap) => {
@@ -776,6 +825,7 @@
         `;
         row.querySelector('button').addEventListener('click', () => {
           expenses = expenses.filter((x) => x.id !== item.id);
+          saveLocalExpenses();
           if (currentUser) deleteDoc(getPublicDoc('expenses', item.id)).catch(console.error);
           renderExpenses();
         });
@@ -887,7 +937,10 @@
     document.getElementById('mobileTabMap').addEventListener('click', () => setMobileTab('map'));
     document.getElementById('modeItineraryBtn').addEventListener('click', () => switchSidebarMode('itinerary'));
     document.getElementById('modeExpenseBtn').addEventListener('click', () => switchSidebarMode('expense'));
-    document.getElementById('splitPeopleInput').addEventListener('input', renderExpenses);
+    document.getElementById('splitPeopleInput').addEventListener('input', (e) => {
+      saveSplitPeople(e.target.value);
+      renderExpenses();
+    });
     document.getElementById('addStopBtn').addEventListener('click', () => openStopModal(null));
     document.getElementById('closeStopModalBtn').addEventListener('click', closeStopModal);
     document.getElementById('cancelStopBtn').addEventListener('click', closeStopModal);
@@ -960,6 +1013,7 @@
       const payerValue = payerInput.value.trim() || 'Bích';
       const newExp = {
         id: `exp-${Date.now()}`,
+        createdAt: Date.now(),
         title: document.getElementById('expTitle').value.trim(),
         amount: Number(rawAmount) || 0,
         payer: payerValue,
@@ -968,6 +1022,7 @@
         note: document.getElementById('expNote').value.trim()
       };
       expenses.unshift(newExp);
+      saveLocalExpenses();
       if (currentUser) setDoc(getPublicDoc('expenses', newExp.id), newExp).catch(console.error);
       e.target.reset();
       payerInput.value = 'Bích';
